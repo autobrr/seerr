@@ -5,20 +5,17 @@
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const OFFLINE_VERSION = 5;
 const CACHE_NAME = 'offline';
-// Customize this with a different URL if needed.
-const OFFLINE_URL = '/offline.html';
+const getScopedUrl = (path) => new URL(path, self.registration.scope).href;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
-      // Setting {cache: 'reload'} in the new request will ensure that the
-      // response isn't fulfilled from the HTTP cache; i.e., it will be from
-      // the network.
-      await cache.add(new Request(OFFLINE_URL, { cache: 'reload' }));
+      await cache.add(
+        new Request(getScopedUrl('offline.html'), { cache: 'reload' })
+      );
     })()
   );
-  // Force the waiting service worker to become the active service worker.
   self.skipWaiting();
 });
 
@@ -62,7 +59,9 @@ self.addEventListener('fetch', (event) => {
           console.log('Fetch failed; returning offline page instead.', error);
 
           const cache = await caches.open(CACHE_NAME);
-          const cachedResponse = await cache.match(OFFLINE_URL);
+          const cachedResponse = await cache.match(
+            getScopedUrl('offline.html')
+          );
           return cachedResponse;
         }
       })()
@@ -124,11 +123,11 @@ self.addEventListener(
     event.notification.close();
 
     if (event.action === 'approve') {
-      fetch(`/api/v1/request/${notificationData.requestId}/approve`, {
+      fetch(getScopedUrl(`api/v1/request/${notificationData.requestId}/approve`), {
         method: 'POST',
       });
     } else if (event.action === 'decline') {
-      fetch(`/api/v1/request/${notificationData.requestId}/decline`, {
+      fetch(getScopedUrl(`api/v1/request/${notificationData.requestId}/decline`), {
         method: 'POST',
       });
     }

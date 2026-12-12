@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { withBaseUrl } from '@app/utils/baseUrl';
 import Bowser from 'bowser';
 
 interface PlexHeaders extends Record<string, string> {
@@ -208,7 +209,7 @@ class PlexOAuth {
 
     //Set url to login/plex/loading so browser doesn't block popup
     const newWindow = window.open(
-      '/login/plex/loading',
+      withBaseUrl('/login/plex/loading'),
       title,
       'scrollbars=yes, width=' +
         w +

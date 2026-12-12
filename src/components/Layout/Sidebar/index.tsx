@@ -5,6 +5,7 @@ import VersionStatus from '@app/components/Layout/VersionStatus';
 import { useRouter } from '@app/hooks/useAppRouter';
 import useClickOutside from '@app/hooks/useClickOutside';
 import { Permission, useUser } from '@app/hooks/useUser';
+import { withBaseUrl } from '@app/utils/baseUrl';
 import defineMessages from '@app/utils/defineMessages';
 import { Transition, TransitionChild } from '@headlessui/react';
 import {
@@ -256,7 +257,7 @@ const Sidebar = ({
                 <span className="w-full px-4 py-2 text-2xl text-gray-50">
                   <Link href="/" className="relative block h-24">
                     <Image
-                      src="/logo_full.svg"
+                      src={withBaseUrl('/logo_full.svg')}
                       alt="Logo"
                       fill
                       loading="eager"

@@ -1,4 +1,5 @@
 import App from '@app/App';
+import { getBaseUrl } from '@app/utils/baseUrl';
 import Custom404 from '@app/pages/404';
 import IndexPage from '@app/pages/index';
 import LoginPage from '@app/pages/login';
@@ -262,6 +263,7 @@ const routeTree = rootRoute.addChildren([
 
 export const router = createRouter({
   routeTree,
+  basepath: getBaseUrl() || '/',
   scrollRestoration: true,
 });
 
