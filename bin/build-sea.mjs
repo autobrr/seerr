@@ -379,7 +379,10 @@ const postjectArgs = [
 if (isMac) {
   postjectArgs.push('--macho-segment-name', 'NODE_SEA');
 }
-execFileSync(process.execPath, postjectArgs, { stdio: 'inherit', cwd: rootDir });
+execFileSync(process.execPath, postjectArgs, {
+  stdio: 'inherit',
+  cwd: rootDir,
+});
 
 if (isMac) {
   execFileSync('codesign', ['--sign', '-', outputBinary], {
