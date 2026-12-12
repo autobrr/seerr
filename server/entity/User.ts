@@ -10,7 +10,8 @@ import { getSettings } from '@server/lib/settings';
 import logger from '@server/logger';
 import { DbAwareColumn, resolveDbType } from '@server/utils/DbColumnHelper';
 import { AfterDate } from '@server/utils/dateHelpers';
-import bcrypt from 'bcrypt';
+import { resolveRuntimePath } from '@server/utils/seaRuntime';
+import bcrypt from 'bcryptjs';
 import { randomUUID } from 'crypto';
 import { nanoid } from 'nanoid';
 import path from 'path';
@@ -219,7 +220,10 @@ export class User {
 
       const email = new PreparedEmail(getSettings().notifications.agents.email);
       await email.send({
-        template: path.join(__dirname, '../templates/email/generatedpassword'),
+        template: resolveRuntimePath(
+          'templates/email/generatedpassword',
+          path.join(__dirname, '../templates/email/generatedpassword')
+        ),
         message: {
           to: this.email,
         },
@@ -256,7 +260,10 @@ export class User {
       });
       const email = new PreparedEmail(getSettings().notifications.agents.email);
       await email.send({
-        template: path.join(__dirname, '../templates/email/resetpassword'),
+        template: resolveRuntimePath(
+          'templates/email/resetpassword',
+          path.join(__dirname, '../templates/email/resetpassword')
+        ),
         message: {
           to: this.email,
         },

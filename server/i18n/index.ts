@@ -2,6 +2,7 @@ import { createIntl, createIntlCache } from '@formatjs/intl';
 import { getSettings } from '@server/lib/settings';
 import type { AvailableLocale } from '@server/types/languages';
 import { availableLocales } from '@server/types/languages';
+import { resolveRuntimePath } from '@server/utils/seaRuntime';
 import fs from 'fs';
 import path from 'path';
 
@@ -12,7 +13,10 @@ const intls = new Map<string, IntlInstance>();
 
 export function initI18n(): void {
   for (const locale of availableLocales) {
-    const filePath = path.join(__dirname, `locale/${locale}.json`);
+    const filePath = resolveRuntimePath(
+      `i18n/locale/${locale}.json`,
+      path.join(__dirname, `locale/${locale}.json`)
+    );
 
     if (!fs.existsSync(filePath)) continue;
 

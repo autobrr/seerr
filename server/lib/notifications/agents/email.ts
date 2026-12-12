@@ -9,6 +9,7 @@ import type { NotificationAgentEmail } from '@server/lib/settings';
 import { NotificationAgentKey, getSettings } from '@server/lib/settings';
 import logger from '@server/logger';
 import type { AvailableLocale } from '@server/types/languages';
+import { resolveRuntimePath } from '@server/utils/seaRuntime';
 import type { EmailOptions } from 'email-templates';
 import path from 'path';
 import validator from 'validator';
@@ -108,7 +109,10 @@ class EmailAgent
 
     if (type === Notification.TEST_NOTIFICATION) {
       return {
-        template: path.join(__dirname, '../../../templates/email/test-email'),
+        template: resolveRuntimePath(
+          'templates/email/test-email',
+          path.join(__dirname, '../../../templates/email/test-email')
+        ),
         message: {
           to: recipientEmail,
         },
@@ -185,9 +189,9 @@ class EmailAgent
       }
 
       return {
-        template: path.join(
-          __dirname,
-          '../../../templates/email/media-request'
+        template: resolveRuntimePath(
+          'templates/email/media-request',
+          path.join(__dirname, '../../../templates/email/media-request')
         ),
         message: {
           to: recipientEmail,
@@ -256,7 +260,10 @@ class EmailAgent
       }
 
       return {
-        template: path.join(__dirname, '../../../templates/email/media-issue'),
+        template: resolveRuntimePath(
+          'templates/email/media-issue',
+          path.join(__dirname, '../../../templates/email/media-issue')
+        ),
         message: {
           to: recipientEmail,
         },

@@ -31,6 +31,7 @@ import { appDataPath } from '@server/utils/appDataVolume';
 import { getAppVersion } from '@server/utils/appVersion';
 import { dnsCache } from '@server/utils/dnsCache';
 import { getHostname } from '@server/utils/getHostname';
+import { resolveConfigDir } from '@server/utils/seaRuntime';
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import fs from 'fs';
@@ -623,9 +624,10 @@ settingsRoutes.get(
         filter = ['debug', 'info', 'warn', 'error'];
     }
 
-    const logFile = process.env.CONFIG_DIRECTORY
-      ? `${process.env.CONFIG_DIRECTORY}/logs/.machinelogs.json`
-      : path.join(__dirname, '../../../config/logs/.machinelogs.json');
+    const logFile = path.join(
+      resolveConfigDir(path.join(__dirname, '../../../config')),
+      'logs/.machinelogs.json'
+    );
     const logs: LogMessage[] = [];
     const logMessageProperties = [
       'timestamp',

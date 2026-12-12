@@ -12,15 +12,23 @@ import { User } from '@server/entity/User';
 import { UserPushSubscription } from '@server/entity/UserPushSubscription';
 import { UserSettings } from '@server/entity/UserSettings';
 import { Watchlist } from '@server/entity/Watchlist';
+import { postgresMigrations } from '@server/migration/postgres';
+import { sqliteMigrations } from '@server/migration/sqlite';
 import { IssueCommentSubscriber } from '@server/subscriber/IssueCommentSubscriber';
 import { IssueSubscriber } from '@server/subscriber/IssueSubscriber';
 import { MediaRequestSubscriber } from '@server/subscriber/MediaRequestSubscriber';
 import { MediaSubscriber } from '@server/subscriber/MediaSubscriber';
 import { isPgsql } from '@server/utils/dbType';
+import { resolveConfigDir } from '@server/utils/seaRuntime';
 import fs from 'fs';
+import path from 'path';
+import sqlite3 from 'sqlite3';
 import type { TlsOptions } from 'tls';
 import type { DataSourceOptions, EntityTarget, Repository } from 'typeorm';
 import { DataSource } from 'typeorm';
+
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const pg = require('pg');
 
 const DB_SSL_PREFIX = 'DB_SSL_';
 
@@ -92,45 +100,47 @@ function buildSslConfig(): TlsOptions | undefined {
 
 const testConfig: DataSourceOptions = {
   type: 'sqlite',
+  driver: sqlite3,
   database: ':memory:',
   synchronize: true,
   dropSchema: true,
   logging: boolFromEnv('DB_LOG_QUERIES'),
   entities,
-  migrations: ['server/migration/sqlite/**/*.ts'],
+  migrations: sqliteMigrations,
   subscribers,
 };
 
+const sqliteDbPath = path.join(resolveConfigDir('config'), 'db/db.sqlite3');
+
 const devConfig: DataSourceOptions = {
   type: 'sqlite',
-  database: process.env.CONFIG_DIRECTORY
-    ? `${process.env.CONFIG_DIRECTORY}/db/db.sqlite3`
-    : 'config/db/db.sqlite3',
+  driver: sqlite3,
+  database: sqliteDbPath,
   synchronize: true,
   migrationsRun: false,
   logging: boolFromEnv('DB_LOG_QUERIES'),
   enableWAL: true,
   entities,
-  migrations: ['server/migration/sqlite/**/*.ts'],
+  migrations: sqliteMigrations,
   subscribers,
 };
 
 const prodConfig: DataSourceOptions = {
   type: 'sqlite',
-  database: process.env.CONFIG_DIRECTORY
-    ? `${process.env.CONFIG_DIRECTORY}/db/db.sqlite3`
-    : 'config/db/db.sqlite3',
+  driver: sqlite3,
+  database: sqliteDbPath,
   synchronize: false,
   migrationsRun: false,
   logging: boolFromEnv('DB_LOG_QUERIES'),
   enableWAL: true,
   entities,
-  migrations: ['dist/migration/sqlite/**/*.js'],
+  migrations: sqliteMigrations,
   subscribers,
 };
 
 const postgresDevConfig: DataSourceOptions = {
   type: 'postgres',
+  driver: pg,
   host: process.env.DB_SOCKET_PATH || process.env.DB_HOST,
   port: process.env.DB_SOCKET_PATH
     ? undefined
@@ -146,12 +156,13 @@ const postgresDevConfig: DataSourceOptions = {
   migrationsRun: true,
   logging: boolFromEnv('DB_LOG_QUERIES'),
   entities,
-  migrations: ['server/migration/postgres/**/*.ts'],
+  migrations: postgresMigrations,
   subscribers,
 };
 
 const postgresProdConfig: DataSourceOptions = {
   type: 'postgres',
+  driver: pg,
   host: process.env.DB_SOCKET_PATH || process.env.DB_HOST,
   port: process.env.DB_SOCKET_PATH
     ? undefined
@@ -167,7 +178,7 @@ const postgresProdConfig: DataSourceOptions = {
   migrationsRun: false,
   logging: boolFromEnv('DB_LOG_QUERIES'),
   entities,
-  migrations: ['dist/migration/postgres/**/*.js'],
+  migrations: postgresMigrations,
   subscribers,
 };
 

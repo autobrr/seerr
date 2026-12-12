@@ -27,6 +27,7 @@ import imageproxy from '@server/routes/imageproxy';
 import { appDataPermissions } from '@server/utils/appDataVolume';
 import { getAppVersion } from '@server/utils/appVersion';
 import { getBaseUrl, renderIndexHtml } from '@server/utils/baseUrl';
+import '@server/utils/cliArgs';
 import createCustomProxyAgent, {
   setForceIpv4First,
 } from '@server/utils/customProxyAgent';
@@ -34,6 +35,7 @@ import { isPgsql } from '@server/utils/dbType';
 import { initDemoData } from '@server/utils/demoMode';
 import { initializeDnsCache } from '@server/utils/dnsCache';
 import restartFlag from '@server/utils/restartFlag';
+import { resolveRuntimePath } from '@server/utils/seaRuntime';
 import '@server/utils/userAgent';
 import { getClientIp } from '@supercharge/request-ip';
 import { TypeormStore } from 'connect-typeorm/out';
@@ -48,8 +50,14 @@ import yaml from 'js-yaml';
 import path from 'path';
 import swaggerUi from 'swagger-ui-express';
 
-const API_SPEC_PATH = path.join(__dirname, '../seerr-api.yml');
-const CLIENT_DIST_PATH = path.join(__dirname, 'client');
+const API_SPEC_PATH = resolveRuntimePath(
+  'seerr-api.yml',
+  path.join(__dirname, '../seerr-api.yml')
+);
+const CLIENT_DIST_PATH = resolveRuntimePath(
+  'client',
+  path.join(__dirname, 'client')
+);
 
 logger.info(`Starting Seerr version ${getAppVersion()}`);
 const dev = process.env.NODE_ENV !== 'production';

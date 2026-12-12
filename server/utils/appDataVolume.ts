@@ -1,9 +1,8 @@
+import { resolveConfigDir } from '@server/utils/seaRuntime';
 import { accessSync, existsSync } from 'fs';
 import path from 'path';
 
-const CONFIG_PATH = process.env.CONFIG_DIRECTORY
-  ? process.env.CONFIG_DIRECTORY
-  : path.join(__dirname, '../../config');
+const CONFIG_PATH = resolveConfigDir(path.join(__dirname, '../../config'));
 
 const DOCKER_PATH = `${CONFIG_PATH}/DOCKER`;
 
