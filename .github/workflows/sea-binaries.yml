@@ -25,16 +25,21 @@ jobs:
   build:
     name: Build (${{ matrix.target }})
     runs-on: ${{ matrix.os }}
+    container: ${{ matrix.container || '' }}
     strategy:
       fail-fast: false
       matrix:
         include:
+          # Linux builds run in a bookworm container so the sqlite3 addon links
+          # against glibc 2.36 and runs on Debian 12 / Ubuntu 22.04 and newer.
           - target: linux-x64
             os: ubuntu-latest
+            container: node:24-bookworm
             ext: ''
             run_on_pr: true
           - target: linux-arm64
             os: ubuntu-24.04-arm
+            container: node:24-bookworm
             ext: ''
             run_on_pr: false
           - target: darwin-arm64
@@ -64,6 +69,8 @@ jobs:
         shell: bash
         env:
           CYPRESS_INSTALL_BINARY: '0'
+          # The upstream sqlite3 prebuilds need glibc 2.38, so compile it here.
+          npm_config_build_from_source: ${{ runner.os == 'Linux' && 'true' || '' }}
         run: pnpm install --frozen-lockfile
 
       - name: Build SEA binary
@@ -71,6 +78,18 @@ jobs:
         env:
           COMMIT_TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || github.sha }}
         run: pnpm build:sea
+
+      - name: Check glibc requirement
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          addon=$(find node_modules/.pnpm -path '*sqlite3/build/Release/node_sqlite3.node' | head -n1)
+          max=$(objdump -T "$addon" | grep -o 'GLIBC_[0-9.]*' | sed 's/GLIBC_//' | sort -Vu | tail -n1)
+          echo "node_sqlite3.node requires glibc $max"
+          if [ "$(printf '%s\n' "$max" 2.36 | sort -V | tail -n1)" != "2.36" ]; then
+            echo "::error::node_sqlite3.node requires glibc $max, above the 2.36 target"
+            exit 1
+          fi
 
       - name: Smoke test binary
         shell: bash

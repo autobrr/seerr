@@ -17,8 +17,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 COPY . .
 
+# Build sqlite3 from source: the upstream prebuilds need glibc 2.38 and
+# bookworm ships 2.36.
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
-    CYPRESS_INSTALL_BINARY=0 COREPACK_ENABLE_DOWNLOAD_PROMPT=0 pnpm install --frozen-lockfile
+    npm_config_build_from_source=true CYPRESS_INSTALL_BINARY=0 COREPACK_ENABLE_DOWNLOAD_PROMPT=0 pnpm install --frozen-lockfile
 
 RUN pnpm build:sea
 
