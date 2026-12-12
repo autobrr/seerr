@@ -1,13 +1,16 @@
 import logger from '@server/logger';
-import { existsSync } from 'fs';
+import { resolveRuntimePath } from '@server/utils/seaRuntime';
+import { existsSync, readFileSync } from 'fs';
 import path from 'path';
 
-const COMMIT_TAG_PATH = path.join(__dirname, '../../committag.json');
+const COMMIT_TAG_PATH = resolveRuntimePath(
+  'committag.json',
+  path.join(__dirname, '../../committag.json')
+);
 let commitTag = 'local';
 
 if (existsSync(COMMIT_TAG_PATH)) {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  commitTag = require(COMMIT_TAG_PATH).commitTag;
+  commitTag = JSON.parse(readFileSync(COMMIT_TAG_PATH, 'utf-8')).commitTag;
   logger.info(`Commit Tag: ${commitTag}`);
 }
 

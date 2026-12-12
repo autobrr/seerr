@@ -1,5 +1,6 @@
 import logger from '@server/logger';
 import { proxyRequestInterceptor } from '@server/utils/customProxyAgent';
+import { resolveConfigDir } from '@server/utils/seaRuntime';
 import { userAgentRequestInterceptor } from '@server/utils/userAgent';
 import axios, { type AxiosInstance } from 'axios';
 import rateLimit, { type rateLimitOptions } from 'axios-rate-limit';
@@ -21,9 +22,10 @@ type ImageResponse = {
   imageBuffer: Buffer;
 };
 
-const baseCacheDirectory = process.env.CONFIG_DIRECTORY
-  ? `${process.env.CONFIG_DIRECTORY}/cache/images`
-  : path.join(__dirname, '../../config/cache/images');
+const baseCacheDirectory = path.join(
+  resolveConfigDir(path.join(__dirname, '../../config')),
+  'cache/images'
+);
 
 // Every entry also costs a directory block and up to a block of file slack
 const ENTRY_OVERHEAD = 8192;

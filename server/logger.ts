@@ -1,4 +1,5 @@
 /* eslint-disable no-console */
+import { resolveConfigDir } from '@server/utils/seaRuntime';
 import path from 'path';
 import * as winston from 'winston';
 import 'winston-daily-rotate-file';
@@ -15,10 +16,13 @@ const hformat = winston.format.printf(
   }
 );
 
+const LOGS_DIR = path.join(
+  resolveConfigDir(path.join(__dirname, '../config')),
+  'logs'
+);
+
 const seerrFileTransport = new winston.transports.DailyRotateFile({
-  filename: process.env.CONFIG_DIRECTORY
-    ? `${process.env.CONFIG_DIRECTORY}/logs/seerr-%DATE%.log`
-    : path.join(__dirname, '../config/logs/seerr-%DATE%.log'),
+  filename: path.join(LOGS_DIR, 'seerr-%DATE%.log'),
   datePattern: 'YYYY-MM-DD',
   zippedArchive: true,
   maxSize: '20m',
@@ -27,9 +31,7 @@ const seerrFileTransport = new winston.transports.DailyRotateFile({
   symlinkName: 'seerr.log',
 });
 const machineLogFileTransport = new winston.transports.DailyRotateFile({
-  filename: process.env.CONFIG_DIRECTORY
-    ? `${process.env.CONFIG_DIRECTORY}/logs/.machinelogs-%DATE%.json`
-    : path.join(__dirname, '../config/logs/.machinelogs-%DATE%.json'),
+  filename: path.join(LOGS_DIR, '.machinelogs-%DATE%.json'),
   datePattern: 'YYYY-MM-DD',
   zippedArchive: true,
   maxSize: '20m',
