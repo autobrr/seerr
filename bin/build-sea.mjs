@@ -1,8 +1,8 @@
 import { execFileSync } from 'child_process';
+import crypto from 'crypto';
 import esbuild from 'esbuild';
 import fs from 'fs';
 import { createRequire } from 'module';
-import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import zlib from 'zlib';
@@ -95,6 +95,20 @@ function findPackageDir(pkgName) {
   }
 }
 
+function resolveCommitTag() {
+  if (process.env.COMMIT_TAG) {
+    return process.env.COMMIT_TAG;
+  }
+  try {
+    return execFileSync('git', ['rev-parse', '--short', 'HEAD'], {
+      cwd: rootDir,
+      encoding: 'utf-8',
+    }).trim();
+  } catch {
+    return 'local';
+  }
+}
+
 const sqlite3Dir = findPackageDir('sqlite3');
 const sqlite3NativePath = path.join(
   sqlite3Dir,
@@ -108,7 +122,6 @@ if (!fs.existsSync(sqlite3NativePath)) {
 
 const swaggerUiDistDir = findPackageDir('swagger-ui-dist');
 const seaRuntimePath = path.join(rootDir, 'dist', 'utils', 'seaRuntime.js');
-
 const seaBundlePath = path.join(seaDir, 'server.cjs');
 
 const optionalExternals = [
@@ -212,8 +225,15 @@ const assetFiles = [
 ];
 
 const commitTagPath = path.join(rootDir, 'committag.json');
+const generatedCommitTagPath = path.join(seaDir, 'committag.json');
 if (fs.existsSync(commitTagPath)) {
   assetFiles.push({ rel: 'committag.json', full: commitTagPath });
+} else {
+  fs.writeFileSync(
+    generatedCommitTagPath,
+    JSON.stringify({ commitTag: resolveCommitTag() })
+  );
+  assetFiles.push({ rel: 'committag.json', full: generatedCommitTagPath });
 }
 
 const runtimeBundlePath = path.join(seaDir, 'runtime.bundle');
@@ -252,7 +272,7 @@ function hasSeaSentinel(binaryPath) {
   return buf.includes(SEA_SENTINEL);
 }
 
-async function resolveSeaNodeBinary(preferredPath) {
+function resolveSeaNodeBinary(preferredPath) {
   if (hasSeaSentinel(preferredPath)) {
     return preferredPath;
   }
@@ -260,7 +280,7 @@ async function resolveSeaNodeBinary(preferredPath) {
   const version = process.version;
   const platform = process.platform === 'win32' ? 'win' : process.platform;
   const arch = process.arch;
-  const cacheDir = path.join(os.tmpdir(), 'seerr-sea-node-cache');
+  const cacheDir = path.join(seaDir, '.node-cache');
   const cachedBin = path.join(
     cacheDir,
     `node-${version}-${platform}-${arch}${isWindows ? '.exe' : '.bin'}`
@@ -270,22 +290,45 @@ async function resolveSeaNodeBinary(preferredPath) {
     return cachedBin;
   }
 
-  fs.mkdirSync(cacheDir, { recursive: true });
+  fs.mkdirSync(cacheDir, { recursive: true, mode: 0o700 });
   const ext = platform === 'win' ? 'zip' : 'tar.gz';
   const baseName = `node-${version}-${platform}-${arch}`;
-  const url = `https://nodejs.org/dist/${version}/${baseName}.${ext}`;
-  const archivePath = path.join(cacheDir, `${baseName}.${ext}`);
+  const archiveName = `${baseName}.${ext}`;
+  const baseUrl = `https://nodejs.org/dist/${version}`;
+  const archivePath = path.join(cacheDir, archiveName);
 
   console.log(
-    `System Node binary is dynamically linked; downloading static Node ${version} from ${url}...`
+    `System Node binary is dynamically linked; downloading static Node ${version} from ${baseUrl}/${archiveName}...`
   );
-  const res = await fetch(url);
-  if (!res.ok) {
+  const shasums = execFileSync('curl', ['-fsSL', `${baseUrl}/SHASUMS256.txt`], {
+    encoding: 'utf-8',
+  });
+  const expectedLine = shasums
+    .split('\n')
+    .find((line) => line.endsWith(`  ${archiveName}`));
+  if (!expectedLine) {
+    throw new Error(`Checksum entry not found for ${archiveName}`);
+  }
+  const expectedSha = expectedLine.split(/\s+/)[0];
+
+  execFileSync(
+    'curl',
+    ['-fsSL', '-o', archivePath, `${baseUrl}/${archiveName}`],
+    {
+      stdio: 'inherit',
+    }
+  );
+
+  const actualSha = crypto
+    .createHash('sha256')
+    .update(fs.readFileSync(archivePath))
+    .digest('hex');
+  if (actualSha !== expectedSha) {
+    fs.rmSync(archivePath, { force: true });
     throw new Error(
-      `Failed to download ${url}: ${res.status} ${res.statusText}`
+      `SHA-256 mismatch for ${archiveName}: expected ${expectedSha}, got ${actualSha}`
     );
   }
-  fs.writeFileSync(archivePath, Buffer.from(await res.arrayBuffer()));
 
   if (platform === 'win') {
     execFileSync(
@@ -308,9 +351,10 @@ async function resolveSeaNodeBinary(preferredPath) {
   return cachedBin;
 }
 
-const resolvedNodeBinary = await resolveSeaNodeBinary(nodeBinary);
+const resolvedNodeBinary = resolveSeaNodeBinary(nodeBinary);
 
 console.log(`Creating standalone binary at ${outputBinary}...`);
+fs.rmSync(outputBinary, { force: true });
 fs.copyFileSync(resolvedNodeBinary, outputBinary);
 fs.chmodSync(outputBinary, 0o755);
 
@@ -326,7 +370,7 @@ const postjectArgs = [
   'NODE_SEA_BLOB',
   seaBlobPath,
   '--sentinel-fuse',
-  'NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2',
+  SEA_SENTINEL,
   '--overwrite',
 ];
 if (isMac) {

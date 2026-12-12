@@ -23,6 +23,15 @@ export function isSeaBinary(): boolean {
   return Boolean(seaModule?.isSea());
 }
 
+function getCacheBaseDir(): string {
+  const base =
+    process.env.XDG_CACHE_HOME ||
+    (os.homedir() ? path.join(os.homedir(), '.cache') : process.cwd());
+  const cacheDir = path.join(base, 'seerr-sea');
+  fs.mkdirSync(cacheDir, { recursive: true, mode: 0o700 });
+  return cacheDir;
+}
+
 export function getSeaRuntimeDir(): string {
   if (extractedDir) {
     return extractedDir;
@@ -38,10 +47,19 @@ export function getSeaRuntimeDir(): string {
     .update(raw)
     .digest('hex')
     .slice(0, 16);
-  const targetDir = path.join(os.tmpdir(), `seerr-sea-${hash}`);
-  const readyMarker = path.join(targetDir, '.ready');
+  const cacheBase = getCacheBaseDir();
+  const targetDir = path.join(cacheBase, `runtime-${hash}`);
 
-  if (!fs.existsSync(readyMarker)) {
+  try {
+    fs.accessSync(path.join(targetDir, '.ready'));
+    extractedDir = targetDir;
+    return extractedDir;
+  } catch {
+    // Not extracted yet
+  }
+
+  const stagingDir = fs.mkdtempSync(path.join(cacheBase, '.extract-'));
+  try {
     const decompressed = zlib.brotliDecompressSync(raw);
     const headerLen = decompressed.readUInt32BE(0);
     const manifestJson = decompressed
@@ -54,17 +72,25 @@ export function getSeaRuntimeDir(): string {
     }[];
     const dataStart = 4 + headerLen;
 
-    fs.mkdirSync(targetDir, { recursive: true });
     for (const entry of entries) {
-      const destPath = path.join(targetDir, entry.path);
-      fs.mkdirSync(path.dirname(destPath), { recursive: true });
+      const destPath = path.join(stagingDir, entry.path);
+      fs.mkdirSync(path.dirname(destPath), { recursive: true, mode: 0o700 });
       const slice = decompressed.subarray(
         dataStart + entry.offset,
         dataStart + entry.offset + entry.size
       );
-      fs.writeFileSync(destPath, slice);
+      fs.writeFileSync(destPath, slice, { mode: 0o700 });
     }
-    fs.writeFileSync(readyMarker, hash);
+    fs.writeFileSync(path.join(stagingDir, '.ready'), hash, { mode: 0o600 });
+
+    try {
+      fs.renameSync(stagingDir, targetDir);
+    } catch {
+      fs.rmSync(stagingDir, { recursive: true, force: true });
+    }
+  } catch (err) {
+    fs.rmSync(stagingDir, { recursive: true, force: true });
+    throw err;
   }
 
   extractedDir = targetDir;

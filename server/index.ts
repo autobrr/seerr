@@ -27,6 +27,7 @@ import imageproxy from '@server/routes/imageproxy';
 import { appDataPermissions } from '@server/utils/appDataVolume';
 import { getAppVersion } from '@server/utils/appVersion';
 import { getBaseUrl, renderIndexHtml } from '@server/utils/baseUrl';
+import '@server/utils/cliArgs';
 import createCustomProxyAgent, {
   setForceIpv4First,
 } from '@server/utils/customProxyAgent';
