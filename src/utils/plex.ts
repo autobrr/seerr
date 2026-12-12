@@ -1,5 +1,5 @@
-import axios from 'axios';
 import { withBaseUrl } from '@app/utils/baseUrl';
+import axios from 'axios';
 import Bowser from 'bowser';
 
 interface PlexHeaders extends Record<string, string> {

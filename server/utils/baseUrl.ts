@@ -18,7 +18,7 @@ export function getBaseUrl(): string {
 
 export function renderIndexHtml(html: string, baseUrl: string): string {
   const escaped = JSON.stringify(baseUrl);
-  let rendered = html.replace('"{{.BaseUrl}}"', escaped);
+  let rendered = html.replace(/['"]\{\{\.BaseUrl\}\}['"]/, escaped);
 
   if (baseUrl) {
     rendered = rendered

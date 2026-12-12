@@ -123,13 +123,19 @@ self.addEventListener(
     event.notification.close();
 
     if (event.action === 'approve') {
-      fetch(getScopedUrl(`api/v1/request/${notificationData.requestId}/approve`), {
-        method: 'POST',
-      });
+      fetch(
+        getScopedUrl(`api/v1/request/${notificationData.requestId}/approve`),
+        {
+          method: 'POST',
+        }
+      );
     } else if (event.action === 'decline') {
-      fetch(getScopedUrl(`api/v1/request/${notificationData.requestId}/decline`), {
-        method: 'POST',
-      });
+      fetch(
+        getScopedUrl(`api/v1/request/${notificationData.requestId}/decline`),
+        {
+          method: 'POST',
+        }
+      );
     }
 
     if (notificationData.actionUrl) {

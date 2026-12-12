@@ -35,5 +35,11 @@ describe('baseUrl utils', () => {
     assert.ok(prefixedHtml.includes('window.__APP_BASE__ = "/seerr";'));
     assert.ok(prefixedHtml.includes('href="/seerr/assets/index.css"'));
     assert.ok(prefixedHtml.includes('src="/seerr/assets/index.js"'));
+
+    const singleQuoted = renderIndexHtml(
+      "<script>window.__APP_BASE__ = '{{.BaseUrl}}';</script>",
+      '/seerr'
+    );
+    assert.ok(singleQuoted.includes('window.__APP_BASE__ = "/seerr";'));
   });
 });
