@@ -272,16 +272,30 @@ async function startServer(): Promise<void> {
     })
   );
 
+  let indexHtml: string | null = null;
+  try {
+    indexHtml = await fs.readFile(
+      path.join(CLIENT_DIST_PATH, 'index.html'),
+      'utf-8'
+    );
+  } catch {
+    if (!dev) {
+      logger.warn('Client index.html not found in dist/client', {
+        label: 'Server',
+      });
+    }
+  }
+
   server.get('*path', (req, res, next) => {
     if (req.path.startsWith('/api/')) {
       return next();
     }
+    if (!indexHtml) {
+      return res.status(503).send('Client build not available');
+    }
     res.setHeader('Cache-Control', 'no-cache');
-    res.sendFile(path.join(CLIENT_DIST_PATH, 'index.html'), (err) => {
-      if (err) {
-        next(err);
-      }
-    });
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.send(indexHtml);
   });
   server.use(
     (
