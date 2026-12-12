@@ -36,21 +36,16 @@ jobs:
             os: ubuntu-latest
             container: node:24-bookworm
             ext: ''
-            run_on_pr: true
           - target: linux-arm64
             os: ubuntu-24.04-arm
             container: node:24-bookworm
             ext: ''
-            run_on_pr: false
           - target: darwin-arm64
             os: macos-latest
             ext: ''
-            run_on_pr: false
           - target: win32-x64
             os: windows-latest
             ext: '.exe'
-            run_on_pr: false
-    if: github.event_name != 'pull_request' || matrix.run_on_pr
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
