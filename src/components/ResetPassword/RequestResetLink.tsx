@@ -1,13 +1,13 @@
 import Button from '@app/components/Common/Button';
+import Image from '@app/components/Common/Image';
 import ImageFader from '@app/components/Common/ImageFader';
+import Link from '@app/components/Common/Link';
 import PageTitle from '@app/components/Common/PageTitle';
 import LanguagePicker from '@app/components/Layout/LanguagePicker';
 import defineMessages from '@app/utils/defineMessages';
 import { ArrowLeftIcon, EnvelopeIcon } from '@heroicons/react/24/solid';
 import axios from 'axios';
 import { Field, Form, Formik } from 'formik';
-import Image from '@app/components/Common/Image';
-import Link from '@app/components/Common/Link';
 import { useState } from 'react';
 import { useIntl } from 'react-intl';
 import validator from 'validator';

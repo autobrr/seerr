@@ -1,4 +1,5 @@
 import Button from '@app/components/Common/Button';
+import Link from '@app/components/Common/Link';
 import { issueOptions } from '@app/components/IssueModal/constants';
 import { useUser } from '@app/hooks/useUser';
 import {
@@ -8,7 +9,6 @@ import {
   UserIcon,
 } from '@heroicons/react/24/solid';
 import type Issue from '@server/entity/Issue';
-import Link from '@app/components/Common/Link';
 import { useIntl } from 'react-intl';
 
 interface IssueBlockProps {

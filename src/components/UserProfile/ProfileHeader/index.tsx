@@ -1,10 +1,10 @@
 import Button from '@app/components/Common/Button';
 import CachedImage from '@app/components/Common/CachedImage';
+import Link from '@app/components/Common/Link';
 import type { User } from '@app/hooks/useUser';
 import { Permission, useUser } from '@app/hooks/useUser';
 import defineMessages from '@app/utils/defineMessages';
 import { CogIcon, UserIcon } from '@heroicons/react/24/solid';
-import Link from '@app/components/Common/Link';
 import { useIntl } from 'react-intl';
 
 const messages = defineMessages('components.UserProfile.ProfileHeader', {

@@ -1,10 +1,10 @@
+import Link from '@app/components/Common/Link';
 import { genreColorMap } from '@app/components/Discover/constants';
 import GenreCard from '@app/components/GenreCard';
 import Slider from '@app/components/Slider';
 import defineMessages from '@app/utils/defineMessages';
 import { ArrowRightCircleIcon } from '@heroicons/react/24/outline';
 import type { GenreSliderItem } from '@server/interfaces/api/discoverInterfaces';
-import Link from '@app/components/Common/Link';
 import React from 'react';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';

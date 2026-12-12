@@ -1,13 +1,13 @@
 import Header from '@app/components/Common/Header';
+import Link from '@app/components/Common/Link';
 import ListView from '@app/components/Common/ListView';
 import PageTitle from '@app/components/Common/PageTitle';
+import { useRouter } from '@app/hooks/useAppRouter';
 import useDiscover from '@app/hooks/useDiscover';
 import ErrorPage from '@app/pages/_error';
 import defineMessages from '@app/utils/defineMessages';
 import type { MovieDetails } from '@server/models/Movie';
 import type { MovieResult } from '@server/models/Search';
-import Link from '@app/components/Common/Link';
-import { useRouter } from '@app/hooks/useAppRouter';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';
 

@@ -1,5 +1,8 @@
 import Badge from '@app/components/Common/Badge';
+import Image from '@app/components/Common/Image';
+import Link from '@app/components/Common/Link';
 import VersionStatus from '@app/components/Layout/VersionStatus';
+import { useRouter } from '@app/hooks/useAppRouter';
 import useClickOutside from '@app/hooks/useClickOutside';
 import { Permission, useUser } from '@app/hooks/useUser';
 import defineMessages from '@app/utils/defineMessages';
@@ -15,9 +18,6 @@ import {
   UsersIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
-import Image from '@app/components/Common/Image';
-import Link from '@app/components/Common/Link';
-import { useRouter } from '@app/hooks/useAppRouter';
 import { Fragment, useEffect, useRef } from 'react';
 import { useIntl } from 'react-intl';
 

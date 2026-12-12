@@ -289,9 +289,7 @@ const App = () => {
           <LoadingBar />
           <SettingsProvider currentSettings={currentSettings}>
             <InteractionProvider>
-              <PWAHeader
-                applicationTitle={currentSettings.applicationTitle}
-              />
+              <PWAHeader applicationTitle={currentSettings.applicationTitle} />
               <AppBadgeUpdater />
               <StatusChecker />
               <ServiceWorkerSetup />

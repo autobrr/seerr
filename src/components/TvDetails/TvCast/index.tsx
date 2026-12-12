@@ -1,12 +1,12 @@
 import Header from '@app/components/Common/Header';
+import Link from '@app/components/Common/Link';
 import LoadingSpinner from '@app/components/Common/LoadingSpinner';
 import PageTitle from '@app/components/Common/PageTitle';
 import PersonCard from '@app/components/PersonCard';
+import { useRouter } from '@app/hooks/useAppRouter';
 import ErrorPage from '@app/pages/_error';
 import defineMessages from '@app/utils/defineMessages';
 import type { TvDetails } from '@server/models/Tv';
-import Link from '@app/components/Common/Link';
-import { useRouter } from '@app/hooks/useAppRouter';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';
 

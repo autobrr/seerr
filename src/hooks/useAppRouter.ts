@@ -169,7 +169,16 @@ export function useAppRouter(): AppRouter {
       back,
       reload,
     }),
-    [location.pathname, location.href, basePath, query, push, replace, back, reload]
+    [
+      location.pathname,
+      location.href,
+      basePath,
+      query,
+      push,
+      replace,
+      back,
+      reload,
+    ]
   );
 }
 

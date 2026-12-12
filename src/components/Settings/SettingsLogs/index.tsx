@@ -5,6 +5,7 @@ import Modal from '@app/components/Common/Modal';
 import PageTitle from '@app/components/Common/PageTitle';
 import Table from '@app/components/Common/Table';
 import Tooltip from '@app/components/Common/Tooltip';
+import { useRouter } from '@app/hooks/useAppRouter';
 import useDebouncedState from '@app/hooks/useDebouncedState';
 import useToasts from '@app/hooks/useToasts';
 import { useUpdateQueryParams } from '@app/hooks/useUpdateQueryParams';
@@ -27,7 +28,6 @@ import type {
   LogsResultsResponse,
 } from '@server/interfaces/api/settingsInterfaces';
 import copy from 'copy-to-clipboard';
-import { useRouter } from '@app/hooks/useAppRouter';
 import { Fragment, useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';

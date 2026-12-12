@@ -1,3 +1,4 @@
+import Link from '@app/components/Common/Link';
 import useSettings from '@app/hooks/useSettings';
 import defineMessages from '@app/utils/defineMessages';
 import {
@@ -7,7 +8,6 @@ import {
   ServerIcon,
 } from '@heroicons/react/24/outline';
 import type { StatusResponse } from '@server/interfaces/api/settingsInterfaces';
-import Link from '@app/components/Common/Link';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';
 

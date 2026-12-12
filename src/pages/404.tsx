@@ -1,7 +1,7 @@
+import Link from '@app/components/Common/Link';
 import PageTitle from '@app/components/Common/PageTitle';
 import defineMessages from '@app/utils/defineMessages';
 import { ArrowRightCircleIcon } from '@heroicons/react/24/outline';
-import Link from '@app/components/Common/Link';
 import { useIntl } from 'react-intl';
 
 const messages = defineMessages('pages', {

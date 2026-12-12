@@ -1,4 +1,6 @@
 import CachedImage from '@app/components/Common/CachedImage';
+import type { LinkProps } from '@app/components/Common/Link';
+import Link from '@app/components/Common/Link';
 import MiniQuotaDisplay from '@app/components/Layout/UserDropdown/MiniQuotaDisplay';
 import { Permission, useUser } from '@app/hooks/useUser';
 import defineMessages from '@app/utils/defineMessages';
@@ -16,8 +18,6 @@ import {
 } from '@heroicons/react/24/outline';
 import { CogIcon, UserIcon } from '@heroicons/react/24/solid';
 import axios from 'axios';
-import type { LinkProps } from '@app/components/Common/Link';
-import Link from '@app/components/Common/Link';
 import { Fragment, forwardRef } from 'react';
 import { useIntl } from 'react-intl';
 

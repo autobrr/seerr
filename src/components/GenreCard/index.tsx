@@ -1,6 +1,6 @@
 import CachedImage from '@app/components/Common/CachedImage';
-import { withProperties } from '@app/utils/typeHelpers';
 import Link from '@app/components/Common/Link';
+import { withProperties } from '@app/utils/typeHelpers';
 import { useState } from 'react';
 
 interface GenreCardProps {

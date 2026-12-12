@@ -1,5 +1,7 @@
 import Badge from '@app/components/Common/Badge';
+import Link from '@app/components/Common/Link';
 import { menuMessages } from '@app/components/Layout/Sidebar';
+import { useRouter } from '@app/hooks/useAppRouter';
 import useClickOutside from '@app/hooks/useClickOutside';
 import { Permission, useUser } from '@app/hooks/useUser';
 import { Transition } from '@headlessui/react';
@@ -25,8 +27,6 @@ import {
   UsersIcon as FilledUsersIcon,
   XMarkIcon,
 } from '@heroicons/react/24/solid';
-import Link from '@app/components/Common/Link';
-import { useRouter } from '@app/hooks/useAppRouter';
 import { cloneElement, useEffect, useRef, useState, type JSX } from 'react';
 import { useIntl } from 'react-intl';
 
