@@ -12,6 +12,7 @@ import PlexLoginButton from '@app/components/Login/PlexLoginButton';
 import { useRouter } from '@app/hooks/useAppRouter';
 import useSettings from '@app/hooks/useSettings';
 import { useUser } from '@app/hooks/useUser';
+import { withBaseUrl } from '@app/utils/baseUrl';
 import defineMessages from '@app/utils/defineMessages';
 import { Transition } from '@headlessui/react';
 import { XCircleIcon } from '@heroicons/react/24/solid';
@@ -128,7 +129,7 @@ const Login = () => {
             onClick={() => setMediaServerLogin(false)}
           >
             <img
-              src="/os_icon.svg"
+              src={withBaseUrl('/os_icon.svg')}
               alt={settings.currentSettings.applicationTitle}
               className="mr-2 h-5"
             />

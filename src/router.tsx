@@ -2,6 +2,7 @@ import App from '@app/App';
 import Custom404 from '@app/pages/404';
 import IndexPage from '@app/pages/index';
 import LoginPage from '@app/pages/login';
+import { getBaseUrl } from '@app/utils/baseUrl';
 import type { RouteComponent } from '@tanstack/react-router';
 import {
   createRootRoute,
@@ -262,6 +263,7 @@ const routeTree = rootRoute.addChildren([
 
 export const router = createRouter({
   routeTree,
+  basepath: getBaseUrl() || '/',
   scrollRestoration: true,
 });
 

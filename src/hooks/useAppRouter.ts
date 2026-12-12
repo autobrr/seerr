@@ -157,11 +157,12 @@ export function useAppRouter(): AppRouter {
   }, []);
 
   const basePath = router.basepath === '/' ? '' : router.basepath;
+  const asPath = `${location.pathname}${location.searchStr}${location.hash}`;
 
   return useMemo(
     () => ({
       pathname: location.pathname,
-      asPath: location.href,
+      asPath,
       basePath,
       query,
       push,
@@ -169,16 +170,7 @@ export function useAppRouter(): AppRouter {
       back,
       reload,
     }),
-    [
-      location.pathname,
-      location.href,
-      basePath,
-      query,
-      push,
-      replace,
-      back,
-      reload,
-    ]
+    [location.pathname, asPath, basePath, query, push, replace, back, reload]
   );
 }
 

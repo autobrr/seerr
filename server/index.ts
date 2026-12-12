@@ -26,6 +26,7 @@ import avatarproxy from '@server/routes/avatarproxy';
 import imageproxy from '@server/routes/imageproxy';
 import { appDataPermissions } from '@server/utils/appDataVolume';
 import { getAppVersion } from '@server/utils/appVersion';
+import { getBaseUrl, renderIndexHtml } from '@server/utils/baseUrl';
 import createCustomProxyAgent, {
   setForceIpv4First,
 } from '@server/utils/customProxyAgent';
@@ -160,6 +161,12 @@ async function startServer(): Promise<void> {
   // Bootstrap Discovery Sliders
   await DiscoverSlider.bootstrapSliders();
 
+  const baseUrl = getBaseUrl();
+  const cookiePath = baseUrl || '/';
+  if (baseUrl) {
+    logger.info(`Using base URL: ${baseUrl}`, { label: 'Server' });
+  }
+
   const server = express();
   if (settings.network.trustProxy) {
     server.enable('trust proxy');
@@ -185,30 +192,33 @@ async function startServer(): Promise<void> {
       next();
     }
   });
+
+  const appRouter = express.Router();
+
   if (settings.network.csrfProtection) {
-    server.use(
+    appRouter.use(
       csurf({
         cookie: {
           httpOnly: true,
           sameSite: true,
           secure: !dev,
           key: '_csrf',
-          path: '/',
+          path: cookiePath,
         },
       })
     );
-    server.use((req, res, next) => {
+    appRouter.use((req, res, next) => {
       res.cookie('XSRF-TOKEN', req.csrfToken(), {
         sameSite: true,
         secure: !dev,
+        path: cookiePath,
       });
       next();
     });
   }
 
-  // Set up sessions
   const sessionRespository = getRepository(Session);
-  server.use(
+  appRouter.use(
     '/api',
     session({
       secret: settings.sessionSecret,
@@ -219,6 +229,7 @@ async function startServer(): Promise<void> {
         httpOnly: true,
         sameSite: settings.network.csrfProtection ? 'strict' : 'lax',
         secure: 'auto',
+        path: cookiePath,
       },
       store: new TypeormStore({
         cleanupLimit: 2,
@@ -228,19 +239,19 @@ async function startServer(): Promise<void> {
   );
   const apiSpecContent = await fs.readFile(API_SPEC_PATH, 'utf-8');
   const apiDocs = yaml.load(apiSpecContent) as Record<string, unknown>;
-  server.use('/api-docs', swaggerUi.serve, swaggerUi.setup(apiDocs));
-  server.use(
+  const swaggerDocs = baseUrl
+    ? { ...apiDocs, servers: [{ url: `${baseUrl}/api/v1` }] }
+    : apiDocs;
+  appRouter.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocs));
+  appRouter.use(
     OpenApiValidator.middleware({
-      apiSpec: API_SPEC_PATH,
+      apiSpec: swaggerDocs as Parameters<
+        typeof OpenApiValidator.middleware
+      >[0]['apiSpec'],
       validateRequests: true,
     })
   );
-  /**
-   * This is a workaround to convert dates to strings before they are validated by
-   * OpenAPI validator. Otherwise, they are treated as objects instead of strings
-   * and response validation will fail
-   */
-  server.use((_req, res, next) => {
+  appRouter.use((_req, res, next) => {
     const original = res.json;
     res.json = function jsonp(json) {
       return original.call(this, JSON.parse(JSON.stringify(json)));
@@ -248,25 +259,27 @@ async function startServer(): Promise<void> {
     next();
   });
 
-  // Init demo mode and catch some API routes
   if (process.env.UNSAFE_DO_NOT_USE_DEMO === 'true') {
     logger.info('Demo mode enabled, seeding database with demo data');
-    await initDemoData(server);
+    await initDemoData(appRouter as unknown as express.Express);
   }
 
-  server.use('/api/v1', routes);
+  appRouter.use('/api/v1', routes);
+  appRouter.use('/api', (_req, res) => {
+    res.status(404).json({ message: 'Not Found' });
+  });
 
-  server.use('/imageproxy', clearCookies, imageproxy);
-  server.use('/avatarproxy', clearCookies, avatarproxy);
+  appRouter.use('/imageproxy', clearCookies, imageproxy);
+  appRouter.use('/avatarproxy', clearCookies, avatarproxy);
 
-  server.use(
+  appRouter.use(
     '/assets',
     express.static(path.join(CLIENT_DIST_PATH, 'assets'), {
       maxAge: '1y',
       immutable: true,
     })
   );
-  server.use(
+  appRouter.use(
     express.static(CLIENT_DIST_PATH, {
       index: false,
     })
@@ -274,10 +287,11 @@ async function startServer(): Promise<void> {
 
   let indexHtml: string | null = null;
   try {
-    indexHtml = await fs.readFile(
+    const rawIndexHtml = await fs.readFile(
       path.join(CLIENT_DIST_PATH, 'index.html'),
       'utf-8'
     );
+    indexHtml = renderIndexHtml(rawIndexHtml, baseUrl);
   } catch {
     if (!dev) {
       logger.warn('Client index.html not found in dist/client', {
@@ -286,7 +300,7 @@ async function startServer(): Promise<void> {
     }
   }
 
-  server.get('*path', (req, res, next) => {
+  appRouter.get('*path', (req, res, next) => {
     if (req.path.startsWith('/api/')) {
       return next();
     }
@@ -297,6 +311,22 @@ async function startServer(): Promise<void> {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.send(indexHtml);
   });
+
+  if (baseUrl) {
+    server.get(baseUrl, (req, res, next) => {
+      if (
+        req.originalUrl === baseUrl ||
+        req.originalUrl.startsWith(`${baseUrl}?`)
+      ) {
+        const query = req.originalUrl.slice(baseUrl.length);
+        return res.redirect(302, `${baseUrl}/${query}`);
+      }
+      next();
+    });
+    server.use(baseUrl, appRouter);
+  } else {
+    server.use(appRouter);
+  }
   server.use(
     (
       err: { status: number; message: string; errors: string[] },

@@ -1,3 +1,4 @@
+import { withBaseUrl } from '@app/utils/baseUrl';
 import type { ImgHTMLAttributes } from 'react';
 
 export interface ImageProps extends ImgHTMLAttributes<HTMLImageElement> {
@@ -12,7 +13,7 @@ export interface ImageProps extends ImgHTMLAttributes<HTMLImageElement> {
   blurDataURL?: string;
 }
 
-const Image = ({ fill, className = '', alt, ...rest }: ImageProps) => {
+const Image = ({ fill, className = '', alt, src, ...rest }: ImageProps) => {
   const imgProps = { ...rest };
   delete imgProps.unoptimized;
   delete imgProps.priority;
@@ -24,7 +25,14 @@ const Image = ({ fill, className = '', alt, ...rest }: ImageProps) => {
     ? `absolute inset-0 h-full w-full ${className}`.trim()
     : className;
 
-  return <img alt={alt} className={combinedClassName} {...imgProps} />;
+  return (
+    <img
+      src={withBaseUrl(src)}
+      alt={alt}
+      className={combinedClassName}
+      {...imgProps}
+    />
+  );
 };
 
 export default Image;
