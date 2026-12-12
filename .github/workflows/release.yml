@@ -93,7 +93,7 @@ jobs:
           platforms: ${{ matrix.platform }}
           push: false
           build-args: |
-            COMMIT_TAG=${{ github.sha }}
+            COMMIT_TAG=${{ env.VERSION }}
             BUILD_VERSION=${{ env.VERSION }}
             SOURCE_DATE_EPOCH=${{ steps.ts.outputs.TIMESTAMP }}
           cache-from: type=gha,scope=${{ matrix.platform }}
@@ -153,7 +153,7 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           build-args: |
-            COMMIT_TAG=${{ github.sha }}
+            COMMIT_TAG=${{ env.VERSION }}
             BUILD_VERSION=${{ env.VERSION }}
             SOURCE_DATE_EPOCH=${{ steps.ts.outputs.TIMESTAMP }}
           labels: ${{ steps.meta.outputs.labels }}
