@@ -1,5 +1,5 @@
 import useSettings from '@app/hooks/useSettings';
-import Head from 'next/head';
+import { useEffect } from 'react';
 
 interface PageTitleProps {
   title: string | (string | undefined)[];
@@ -12,11 +12,11 @@ const PageTitle = ({ title }: PageTitleProps) => {
     Array.isArray(title) ? title.filter(Boolean).join(' - ') : title
   } - ${settings.currentSettings.applicationTitle}`;
 
-  return (
-    <Head>
-      <title>{titleText}</title>
-    </Head>
-  );
+  useEffect(() => {
+    document.title = titleText;
+  }, [titleText]);
+
+  return null;
 };
 
 export default PageTitle;

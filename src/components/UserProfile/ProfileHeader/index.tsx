@@ -1,10 +1,10 @@
 import Button from '@app/components/Common/Button';
 import CachedImage from '@app/components/Common/CachedImage';
+import Link from '@app/components/Common/Link';
 import type { User } from '@app/hooks/useUser';
 import { Permission, useUser } from '@app/hooks/useUser';
 import defineMessages from '@app/utils/defineMessages';
 import { CogIcon, UserIcon } from '@heroicons/react/24/solid';
-import Link from 'next/link';
 import { useIntl } from 'react-intl';
 
 const messages = defineMessages('components.UserProfile.ProfileHeader', {
@@ -91,10 +91,8 @@ const ProfileHeader = ({ user, isSettingsPage }: ProfileHeaderProps) => {
                 ? `/profile/settings`
                 : `/users/${user.id}/settings`
             }
-            passHref
-            legacyBehavior
           >
-            <Button as="a">
+            <Button as="span">
               <CogIcon />
               <span>{intl.formatMessage(messages.settings)}</span>
             </Button>
@@ -105,10 +103,8 @@ const ProfileHeader = ({ user, isSettingsPage }: ProfileHeaderProps) => {
               href={
                 loggedInUser?.id === user.id ? `/profile` : `/users/${user.id}`
               }
-              passHref
-              legacyBehavior
             >
-              <Button as="a">
+              <Button as="span">
                 <UserIcon />
                 <span>{intl.formatMessage(messages.profile)}</span>
               </Button>

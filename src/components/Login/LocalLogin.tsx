@@ -1,5 +1,6 @@
 import Alert from '@app/components/Common/Alert';
 import Button from '@app/components/Common/Button';
+import Link from '@app/components/Common/Link';
 import SensitiveInput from '@app/components/Common/SensitiveInput';
 import useSettings from '@app/hooks/useSettings';
 import defineMessages from '@app/utils/defineMessages';
@@ -8,7 +9,6 @@ import { ExclamationTriangleIcon } from '@heroicons/react/24/solid';
 import { MediaServerType, ServerType } from '@server/constants/server';
 import axios from 'axios';
 import { Field, Form, Formik } from 'formik';
-import Link from 'next/link';
 import { useState } from 'react';
 import { useIntl } from 'react-intl';
 import * as Yup from 'yup';
@@ -56,9 +56,8 @@ const LocalLogin = ({ revalidate }: LocalLoginProps) => {
   return (
     <Formik
       initialValues={{
-        email:
-          process.env.unsafeDoNotUseDemo === 'true' ? 'demo@seerr.dev' : '',
-        password: process.env.unsafeDoNotUseDemo === 'true' ? 'test1234' : '',
+        email: __UNSAFE_DO_NOT_USE_DEMO__ === 'true' ? 'demo@seerr.dev' : '',
+        password: __UNSAFE_DO_NOT_USE_DEMO__ === 'true' ? 'test1234' : '',
       }}
       validationSchema={LoginSchema}
       validateOnBlur={false}
@@ -92,7 +91,7 @@ const LocalLogin = ({ revalidate }: LocalLoginProps) => {
                   })}
                 </h2>
 
-                {process.env.unsafeDoNotUseDemo === 'true' && (
+                {__UNSAFE_DO_NOT_USE_DEMO__ === 'true' && (
                   <Alert type="info">
                     {intl.formatMessage(messages.demoModeInfo)}
                   </Alert>

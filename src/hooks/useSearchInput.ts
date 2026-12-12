@@ -1,12 +1,12 @@
 /* eslint-disable react-hooks/exhaustive-deps */
+import type { RouterUrl } from '@app/hooks/useAppRouter';
+import { useRouter } from '@app/hooks/useAppRouter';
 import type { Nullable } from '@app/utils/typeHelpers';
-import { useRouter } from 'next/router';
 import type { Dispatch, SetStateAction } from 'react';
 import { useEffect, useState } from 'react';
-import type { UrlObject } from 'url';
 import useDebouncedState from './useDebouncedState';
 
-type Url = string | UrlObject;
+type Url = RouterUrl;
 
 interface SearchObject {
   searchValue: string;

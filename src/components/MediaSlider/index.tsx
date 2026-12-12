@@ -1,3 +1,4 @@
+import Link from '@app/components/Common/Link';
 import ShowMoreCard from '@app/components/MediaSlider/ShowMoreCard';
 import PersonCard from '@app/components/PersonCard';
 import Slider from '@app/components/Slider';
@@ -12,7 +13,6 @@ import type {
   PersonResult,
   TvResult,
 } from '@server/models/Search';
-import Link from 'next/link';
 import { useEffect } from 'react';
 import useSWRInfinite from 'swr/infinite';
 

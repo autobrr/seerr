@@ -1,15 +1,15 @@
 import Button from '@app/components/Common/Button';
+import Image from '@app/components/Common/Image';
 import ImageFader from '@app/components/Common/ImageFader';
+import Link from '@app/components/Common/Link';
 import SensitiveInput from '@app/components/Common/SensitiveInput';
 import LanguagePicker from '@app/components/Layout/LanguagePicker';
+import { useRouter } from '@app/hooks/useAppRouter';
 import globalMessages from '@app/i18n/globalMessages';
 import defineMessages from '@app/utils/defineMessages';
 import { LifebuoyIcon } from '@heroicons/react/24/outline';
 import axios from 'axios';
 import { Form, Formik } from 'formik';
-import Image from 'next/image';
-import Link from 'next/link';
-import { useRouter } from 'next/router';
 import { useState } from 'react';
 import { useIntl } from 'react-intl';
 import * as Yup from 'yup';
@@ -85,8 +85,8 @@ const ResetPassword = () => {
                   {intl.formatMessage(messages.resetpasswordsuccessmessage)}
                 </p>
                 <span className="mt-4 flex justify-center rounded-md shadow-sm">
-                  <Link href="/login" passHref legacyBehavior>
-                    <Button as="a" buttonType="ghost">
+                  <Link href="/login">
+                    <Button as="span" buttonType="ghost">
                       {intl.formatMessage(messages.gobacklogin)}
                     </Button>
                   </Link>

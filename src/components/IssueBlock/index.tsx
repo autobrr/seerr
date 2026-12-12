@@ -1,4 +1,5 @@
 import Button from '@app/components/Common/Button';
+import Link from '@app/components/Common/Link';
 import { issueOptions } from '@app/components/IssueModal/constants';
 import { useUser } from '@app/hooks/useUser';
 import {
@@ -8,7 +9,6 @@ import {
   UserIcon,
 } from '@heroicons/react/24/solid';
 import type Issue from '@server/entity/Issue';
-import Link from 'next/link';
 import { useIntl } from 'react-intl';
 
 interface IssueBlockProps {
@@ -63,8 +63,8 @@ const IssueBlock = ({ issue }: IssueBlockProps) => {
           </div>
         </div>
         <div className="ml-2 flex flex-shrink-0 flex-wrap">
-          <Link href={`/issues/${issue.id}`} passHref legacyBehavior>
-            <Button buttonType="primary" as="a">
+          <Link href={`/issues/${issue.id}`}>
+            <Button buttonType="primary" as="span">
               <EyeIcon />
             </Button>
           </Link>
