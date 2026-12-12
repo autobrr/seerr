@@ -1,8 +1,8 @@
 import App from '@app/App';
-import { getBaseUrl } from '@app/utils/baseUrl';
 import Custom404 from '@app/pages/404';
 import IndexPage from '@app/pages/index';
 import LoginPage from '@app/pages/login';
+import { getBaseUrl } from '@app/utils/baseUrl';
 import type { RouteComponent } from '@tanstack/react-router';
 import {
   createRootRoute,

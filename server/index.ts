@@ -313,6 +313,16 @@ async function startServer(): Promise<void> {
   });
 
   if (baseUrl) {
+    server.get(baseUrl, (req, res, next) => {
+      if (
+        req.originalUrl === baseUrl ||
+        req.originalUrl.startsWith(`${baseUrl}?`)
+      ) {
+        const query = req.originalUrl.slice(baseUrl.length);
+        return res.redirect(302, `${baseUrl}/${query}`);
+      }
+      next();
+    });
     server.use(baseUrl, appRouter);
   } else {
     server.use(appRouter);
