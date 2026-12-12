@@ -1,61 +1,49 @@
-FROM dhi.io/node:22-alpine3.24-dev@sha256:31a9f092cdf2d7e2eddebf5d80494341daa7efe344f6f5aebce01a5b19ad9944 AS base
-ARG SOURCE_DATE_EPOCH
-
-ENV PNPM_HOME="/pnpm"
-ENV PATH="$PNPM_HOME:$PATH"
-RUN corepack enable
-
-COPY . /app
-WORKDIR /app
-
-FROM base AS prod-deps
-
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store CI=true pnpm install --prod --frozen-lockfile
-
-# Remove large native modules for linux-x64-gnu platform (we use alpine which is musl-based)
-# not supported in pnpm for now due to this bug: https://github.com/pnpm/pnpm/issues/9654
-RUN du -shL ./node_modules/.pnpm/* | grep '[0-9]M.*' | grep 'linux-x64-gnu@' | awk '{print $2}' | xargs rm -rf
-
-FROM base AS build
+FROM node:24-bookworm-slim AS build
 
 ARG COMMIT_TAG
 ENV COMMIT_TAG=${COMMIT_TAG}
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PATH"
 
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store CYPRESS_INSTALL_BINARY=0 pnpm install --frozen-lockfile
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    curl \
+    python3 \
+    make \
+    g++ \
+  && rm -rf /var/lib/apt/lists/* \
+  && corepack enable
 
-RUN pnpm build
+WORKDIR /app
+COPY . .
 
-FROM dhi.io/node:22-alpine3.24-dev@sha256:31a9f092cdf2d7e2eddebf5d80494341daa7efe344f6f5aebce01a5b19ad9944
-ARG SOURCE_DATE_EPOCH
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+    CYPRESS_INSTALL_BINARY=0 COREPACK_ENABLE_DOWNLOAD_PROMPT=0 pnpm install --frozen-lockfile
+
+RUN pnpm build:sea
+
+FROM debian:bookworm-slim
+
 ARG COMMIT_TAG
 ENV NODE_ENV=production
 ENV COMMIT_TAG=${COMMIT_TAG}
+ENV CONFIG_DIRECTORY=/app/config
 
-RUN apk add --no-cache tzdata && chown node:node /app
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    tzdata \
+  && rm -rf /var/lib/apt/lists/* \
+  && groupadd --gid 1000 node \
+  && useradd --uid 1000 --gid node --shell /bin/sh --create-home node \
+  && mkdir -p /app/config \
+  && touch /app/config/DOCKER \
+  && chown -R node:node /app
 
 USER node:node
-
 WORKDIR /app
 
-COPY --chown=node:node --exclude=src --exclude=server . .
-COPY --chown=node:node --from=prod-deps \
-  --exclude=.pnpm/@swc+core* \
-  --exclude=.pnpm/ts-node@* \
-  --exclude=.pnpm/typescript@* \
-  --exclude=**/ace-builds/src-noconflict \
-  --exclude=**/ace-builds/src \
-  --exclude=**/ace-builds/src-min \
-  --exclude=**/country-flag-icons/react \
-  --exclude=**/country-flag-icons/string \
-  --exclude=**/country-flag-icons/1x1 \
-  --exclude=**/@heroicons/react/16 \
-  --exclude=**/*.map \
-  /app/node_modules ./node_modules
-COPY --chown=node:node --from=build /app/dist ./dist
-
-RUN touch config/DOCKER && \
-  echo "{\"commitTag\": \"${COMMIT_TAG}\"}" > committag.json
+COPY --chown=node:node --from=build /app/dist/sea/seerr /app/seerr
 
 EXPOSE 5055
 
-CMD [ "npm", "start" ]
+ENTRYPOINT ["/app/seerr"]
