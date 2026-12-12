@@ -12,7 +12,7 @@ import ErrorPage from '@app/pages/_error';
 import defineMessages from '@app/utils/defineMessages';
 import { CloudIcon, EnvelopeIcon } from '@heroicons/react/24/solid';
 import type { UserSettingsNotificationsResponse } from '@server/interfaces/api/userSettingsInterfaces';
-import { useRouter } from 'next/router';
+import { useRouter } from '@app/hooks/useAppRouter';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';
 

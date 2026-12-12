@@ -2,7 +2,7 @@ import ProgressCircle from '@app/components/Common/ProgressCircle';
 import defineMessages from '@app/utils/defineMessages';
 import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/solid';
 import type { QuotaStatus } from '@server/interfaces/api/userInterfaces';
-import Link from 'next/link';
+import Link from '@app/components/Common/Link';
 import { useState } from 'react';
 import { useIntl } from 'react-intl';
 

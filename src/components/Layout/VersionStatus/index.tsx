@@ -7,7 +7,7 @@ import {
   ServerIcon,
 } from '@heroicons/react/24/outline';
 import type { StatusResponse } from '@server/interfaces/api/settingsInterfaces';
-import Link from 'next/link';
+import Link from '@app/components/Common/Link';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';
 

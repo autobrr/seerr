@@ -19,8 +19,8 @@ import {
   FunnelIcon,
 } from '@heroicons/react/24/solid';
 import type { RequestResultsResponse } from '@server/interfaces/api/requestInterfaces';
-import Link from 'next/link';
-import { useRouter } from 'next/router';
+import Link from '@app/components/Common/Link';
+import { useRouter } from '@app/hooks/useAppRouter';
 import { useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';

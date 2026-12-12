@@ -15,8 +15,8 @@ import { Transition } from '@headlessui/react';
 import { XCircleIcon } from '@heroicons/react/24/solid';
 import { MediaServerType, ServerType } from '@server/constants/server';
 import axios from 'axios';
-import { useRouter } from 'next/dist/client/router';
-import Image from 'next/image';
+import { useRouter } from '@app/hooks/useAppRouter';
+import Image from '@app/components/Common/Image';
 import { useEffect, useRef, useState, type JSX } from 'react';
 import { useIntl } from 'react-intl';
 import { CSSTransition, SwitchTransition } from 'react-transition-group';
@@ -127,7 +127,6 @@ const Login = () => {
             className="flex-1 bg-transparent"
             onClick={() => setMediaServerLogin(false)}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/os_icon.svg"
               alt={settings.currentSettings.applicationTitle}

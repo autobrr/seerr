@@ -6,8 +6,8 @@ import defineMessages from '@app/utils/defineMessages';
 import { ArrowLeftIcon, EnvelopeIcon } from '@heroicons/react/24/solid';
 import axios from 'axios';
 import { Field, Form, Formik } from 'formik';
-import Image from 'next/image';
-import Link from 'next/link';
+import Image from '@app/components/Common/Image';
+import Link from '@app/components/Common/Link';
 import { useState } from 'react';
 import { useIntl } from 'react-intl';
 import validator from 'validator';
@@ -75,8 +75,8 @@ const ResetPassword = () => {
                   {intl.formatMessage(messages.requestresetlinksuccessmessage)}
                 </p>
                 <span className="mt-4 flex justify-center rounded-md shadow-sm">
-                  <Link href="/login" passHref legacyBehavior>
-                    <Button as="a" buttonType="ghost">
+                  <Link href="/login">
+                    <Button as="span" buttonType="ghost">
                       <ArrowLeftIcon />
                       <span>{intl.formatMessage(messages.gobacklogin)}</span>
                     </Button>

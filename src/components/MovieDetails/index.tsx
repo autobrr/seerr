@@ -57,8 +57,8 @@ import axios from 'axios';
 import { countries } from 'country-flag-icons';
 import 'country-flag-icons/3x2/flags.css';
 import { uniqBy } from 'lodash';
-import Link from 'next/link';
-import { useRouter } from 'next/router';
+import Link from '@app/components/Common/Link';
+import { useRouter } from '@app/hooks/useAppRouter';
 import {
   Fragment,
   useCallback,

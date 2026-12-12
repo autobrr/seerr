@@ -12,7 +12,7 @@ import type {
   PersonResult,
   TvResult,
 } from '@server/models/Search';
-import Link from 'next/link';
+import Link from '@app/components/Common/Link';
 import { useEffect } from 'react';
 import useSWRInfinite from 'swr/infinite';
 

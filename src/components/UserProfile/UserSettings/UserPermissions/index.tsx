@@ -11,7 +11,7 @@ import defineMessages from '@app/utils/defineMessages';
 import { ArrowDownOnSquareIcon } from '@heroicons/react/24/outline';
 import axios from 'axios';
 import { Form, Formik } from 'formik';
-import { useRouter } from 'next/router';
+import { useRouter } from '@app/hooks/useAppRouter';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';
 

@@ -1,9 +1,7 @@
+import Link from '@app/components/Common/Link';
 import PageTitle from '@app/components/Common/PageTitle';
 import defineMessages from '@app/utils/defineMessages';
-import type { Undefinable } from '@app/utils/typeHelpers';
 import { ArrowRightCircleIcon } from '@heroicons/react/24/outline';
-import type { NextPage } from 'next';
-import Link from 'next/link';
 import { useIntl } from 'react-intl';
 
 interface ErrorProps {
@@ -19,17 +17,17 @@ const messages = defineMessages('pages', {
   returnHome: 'Return Home',
 });
 
-const ErrorPage: NextPage<ErrorProps> = ({ statusCode }) => {
+const ErrorPage = ({ statusCode }: ErrorProps) => {
   const intl = useIntl();
 
-  const getErrorMessage = (statusCode?: number) => {
-    switch (statusCode) {
+  const getErrorMessage = (code?: number) => {
+    switch (code) {
       case 500:
         return intl.formatMessage(messages.internalservererror);
       case 503:
         return intl.formatMessage(messages.serviceunavailable);
       default:
-        return statusCode
+        return code
           ? intl.formatMessage(messages.somethingwentwrong)
           : intl.formatMessage(messages.oops);
     }
@@ -51,19 +49,6 @@ const ErrorPage: NextPage<ErrorProps> = ({ statusCode }) => {
       </Link>
     </div>
   );
-};
-
-ErrorPage.getInitialProps = async ({ res, err }): Promise<ErrorProps> => {
-  // Apologies for how gross ternary is but this is just temporary. Honestly,
-  // blame the nextjs docs
-  let statusCode: Undefinable<number>;
-  if (res) {
-    statusCode = res.statusCode;
-  } else {
-    statusCode = err ? err.statusCode : undefined;
-  }
-
-  return { statusCode };
 };
 
 export default ErrorPage;

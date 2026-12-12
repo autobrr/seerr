@@ -6,7 +6,7 @@ import globalMessages from '@app/i18n/globalMessages';
 import ErrorPage from '@app/pages/_error';
 import defineMessages from '@app/utils/defineMessages';
 import type { TvResult } from '@server/models/Search';
-import { useRouter } from 'next/router';
+import { useRouter } from '@app/hooks/useAppRouter';
 import { useIntl } from 'react-intl';
 
 const messages = defineMessages('components.Discover.DiscoverTvLanguage', {

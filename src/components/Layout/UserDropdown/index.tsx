@@ -16,8 +16,8 @@ import {
 } from '@heroicons/react/24/outline';
 import { CogIcon, UserIcon } from '@heroicons/react/24/solid';
 import axios from 'axios';
-import type { LinkProps } from 'next/link';
-import Link from 'next/link';
+import type { LinkProps } from '@app/components/Common/Link';
+import Link from '@app/components/Common/Link';
 import { Fragment, forwardRef } from 'react';
 import { useIntl } from 'react-intl';
 

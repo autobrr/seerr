@@ -11,7 +11,7 @@ import { CalendarIcon, TrashIcon, UserIcon } from '@heroicons/react/24/solid';
 import type { MediaType } from '@server/constants/media';
 import type { Blocklist } from '@server/entity/Blocklist';
 import axios from 'axios';
-import Link from 'next/link';
+import Link from '@app/components/Common/Link';
 import { useState } from 'react';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';

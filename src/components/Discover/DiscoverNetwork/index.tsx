@@ -8,7 +8,7 @@ import ErrorPage from '@app/pages/_error';
 import defineMessages from '@app/utils/defineMessages';
 import type { TvNetwork } from '@server/models/common';
 import type { TvResult } from '@server/models/Search';
-import { useRouter } from 'next/router';
+import { useRouter } from '@app/hooks/useAppRouter';
 import { useIntl } from 'react-intl';
 
 const messages = defineMessages('components.Discover.DiscoverNetwork', {

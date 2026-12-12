@@ -14,7 +14,7 @@ import PlexOAuth from '@app/utils/plex';
 import { TrashIcon } from '@heroicons/react/24/solid';
 import { MediaServerType, ServerType } from '@server/constants/server';
 import axios from 'axios';
-import { useRouter } from 'next/router';
+import { useRouter } from '@app/hooks/useAppRouter';
 import { useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';

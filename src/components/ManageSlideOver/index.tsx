@@ -31,7 +31,7 @@ import type { RadarrSettings, SonarrSettings } from '@server/lib/settings';
 import type { MovieDetails } from '@server/models/Movie';
 import type { TvDetails } from '@server/models/Tv';
 import axios from 'axios';
-import Link from 'next/link';
+import Link from '@app/components/Common/Link';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';
 

@@ -38,13 +38,7 @@ USER node:node
 WORKDIR /app
 
 COPY --chown=node:node --exclude=src --exclude=server . .
-# @next/swc is only for next build and for next.config.ts
-# ts-node, @swc/core, and typescript are only needed for build-time type checking and compilation
-# ace-builds, country-flag-icons and @heroicons subfolders are large module files not needed for production
-# Source map files are not needed for production
-# Remove large module files not needed for production
 COPY --chown=node:node --from=prod-deps \
-  --exclude=.pnpm/@next+swc-* \
   --exclude=.pnpm/@swc+core* \
   --exclude=.pnpm/ts-node@* \
   --exclude=.pnpm/typescript@* \
@@ -57,7 +51,6 @@ COPY --chown=node:node --from=prod-deps \
   --exclude=**/@heroicons/react/16 \
   --exclude=**/*.map \
   /app/node_modules ./node_modules
-COPY --chown=node:node --from=build --exclude=cache --exclude=**/*.map /app/.next ./.next
 COPY --chown=node:node --from=build /app/dist ./dist
 
 RUN touch config/DOCKER && \

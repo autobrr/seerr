@@ -1,4 +1,4 @@
-import { useRouter } from 'next/router';
+import { useRouter } from '@app/hooks/useAppRouter';
 import { useEffect } from 'react';
 import type { Permission, PermissionCheckOptions } from './useUser';
 import { useUser } from './useUser';

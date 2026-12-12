@@ -6,8 +6,8 @@ import ErrorPage from '@app/pages/_error';
 import defineMessages from '@app/utils/defineMessages';
 import type { MovieDetails } from '@server/models/Movie';
 import type { MovieResult } from '@server/models/Search';
-import Link from 'next/link';
-import { useRouter } from 'next/router';
+import Link from '@app/components/Common/Link';
+import { useRouter } from '@app/hooks/useAppRouter';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';
 

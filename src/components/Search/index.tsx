@@ -9,7 +9,7 @@ import type {
   PersonResult,
   TvResult,
 } from '@server/models/Search';
-import { useRouter } from 'next/router';
+import { useRouter } from '@app/hooks/useAppRouter';
 import { useIntl } from 'react-intl';
 
 const messages = defineMessages('components.Search', {

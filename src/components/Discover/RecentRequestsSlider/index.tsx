@@ -8,7 +8,7 @@ import {
   ExclamationTriangleIcon,
 } from '@heroicons/react/24/outline';
 import type { RequestResultsResponse } from '@server/interfaces/api/requestInterfaces';
-import Link from 'next/link';
+import Link from '@app/components/Common/Link';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';
 

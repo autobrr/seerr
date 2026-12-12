@@ -27,7 +27,7 @@ import type {
   LogsResultsResponse,
 } from '@server/interfaces/api/settingsInterfaces';
 import copy from 'copy-to-clipboard';
-import { useRouter } from 'next/router';
+import { useRouter } from '@app/hooks/useAppRouter';
 import { Fragment, useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';

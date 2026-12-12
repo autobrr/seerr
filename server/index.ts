@@ -44,16 +44,14 @@ import type { Store } from 'express-session';
 import session from 'express-session';
 import fs from 'fs/promises';
 import yaml from 'js-yaml';
-import next from 'next';
 import path from 'path';
 import swaggerUi from 'swagger-ui-express';
 
 const API_SPEC_PATH = path.join(__dirname, '../seerr-api.yml');
+const CLIENT_DIST_PATH = path.join(__dirname, 'client');
 
 logger.info(`Starting Seerr version ${getAppVersion()}`);
 const dev = process.env.NODE_ENV !== 'production';
-const app = next({ dev });
-const handle = app.getRequestHandler();
 
 if (!appDataPermissions()) {
   logger.error(
@@ -61,9 +59,7 @@ if (!appDataPermissions()) {
   );
 }
 
-app
-  .prepare()
-  .then(async () => {
+async function startServer(): Promise<void> {
     // Run Overseerr to Seerr migration
     await checkOverseerrMerge();
 
@@ -263,11 +259,33 @@ app
 
     server.use('/api/v1', routes);
 
-    // Do not set cookies so CDNs can cache them
     server.use('/imageproxy', clearCookies, imageproxy);
     server.use('/avatarproxy', clearCookies, avatarproxy);
 
-    server.get('*path', (req, res) => handle(req, res));
+    server.use(
+      '/assets',
+      express.static(path.join(CLIENT_DIST_PATH, 'assets'), {
+        maxAge: '1y',
+        immutable: true,
+      })
+    );
+    server.use(
+      express.static(CLIENT_DIST_PATH, {
+        index: false,
+      })
+    );
+
+    server.get('*path', (req, res, next) => {
+      if (req.path.startsWith('/api/')) {
+        return next();
+      }
+      res.setHeader('Cache-Control', 'no-cache');
+      res.sendFile(path.join(CLIENT_DIST_PATH, 'index.html'), (err) => {
+        if (err) {
+          next(err);
+        }
+      });
+    });
     server.use(
       (
         err: { status: number; message: string; errors: string[] },
@@ -309,8 +327,9 @@ app
       });
       process.exit(1);
     });
-  })
-  .catch((err) => {
-    logger.error(err.stack);
-    process.exit(1);
-  });
+}
+
+startServer().catch((err) => {
+  logger.error(err.stack);
+  process.exit(1);
+});

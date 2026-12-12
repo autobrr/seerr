@@ -28,7 +28,7 @@ import type { RequestResultsResponse } from '@server/interfaces/api/requestInter
 import type { MovieDetails } from '@server/models/Movie';
 import type { TvDetails } from '@server/models/Tv';
 import axios from 'axios';
-import Link from 'next/link';
+import Link from '@app/components/Common/Link';
 import { useEffect, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { FormattedRelativeTime, useIntl } from 'react-intl';

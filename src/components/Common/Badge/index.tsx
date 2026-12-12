@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@app/components/Common/Link';
 import React from 'react';
 
 interface BadgeProps {

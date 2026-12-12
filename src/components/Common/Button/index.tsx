@@ -16,11 +16,13 @@ type MergeElementProps<
   P extends Record<string, unknown>,
 > = Omit<React.ComponentProps<T>, keyof P> & P;
 
-type ElementTypes = 'button' | 'a';
+type ElementTypes = 'button' | 'a' | 'span';
 
 type Element<P extends ElementTypes = 'button'> = P extends 'a'
   ? HTMLAnchorElement
-  : HTMLButtonElement;
+  : P extends 'span'
+    ? HTMLSpanElement
+    : HTMLButtonElement;
 
 type BaseProps<P> = {
   buttonType?: ButtonType;
@@ -104,6 +106,16 @@ function Button<P extends ElementTypes = 'button'>(
       >
         <span className="flex items-center">{children}</span>
       </a>
+    );
+  } else if (as === 'span') {
+    return (
+      <span
+        className={twMerge(buttonStyle)}
+        {...(props as React.ComponentProps<'span'>)}
+        ref={ref as ForwardedRef<HTMLSpanElement>}
+      >
+        <span className="flex items-center">{children}</span>
+      </span>
     );
   } else {
     return (

@@ -5,7 +5,7 @@ import useToasts from '@app/hooks/useToasts';
 import globalMessages from '@app/i18n/globalMessages';
 import defineMessages from '@app/utils/defineMessages';
 import axios from 'axios';
-import Image from 'next/image';
+import Image from '@app/components/Common/Image';
 import { useState } from 'react';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';

@@ -1,10 +1,9 @@
-import type { NextRouter } from 'next/router';
-import { useRouter } from 'next/router';
-import type { ParsedUrlQuery } from 'querystring';
+import type { AppRouter, RouterQuery } from '@app/hooks/useAppRouter';
+import { useRouter } from '@app/hooks/useAppRouter';
 import { useCallback } from 'react';
 
 type UseQueryParamReturnedFunction = (
-  query: ParsedUrlQuery,
+  query: RouterQuery,
   routerAction?: 'push' | 'replace'
 ) => void;
 
@@ -13,18 +12,11 @@ interface MergedQueryString {
   path: string;
 }
 
-/**
- * Returns a filtered object containing only key/value pairs that don't exist in the current
- * router path.
- *
- * @param router Nextjs router instance
- * @param filters Object containing key value pairs for filter items that should be cleaned
- */
 export const filterQueryString = (
-  router: NextRouter,
-  filters: ParsedUrlQuery
-): ParsedUrlQuery => {
-  const cleanedFilters: ParsedUrlQuery = {};
+  router: AppRouter,
+  filters: RouterQuery
+): RouterQuery => {
+  const cleanedFilters: RouterQuery = {};
 
   Object.keys(filters).forEach((key) => {
     if (!router.pathname.match(new RegExp(`${key}`))) {
@@ -35,40 +27,11 @@ export const filterQueryString = (
   return cleanedFilters;
 };
 
-/**
- * Takes a query paramter object and returns a new pathname and path
- * with the new values appended.
- *
- * - If the value already exists, it is updated.
- * - If a key with the value of null is passed, it will be removed from
- *   the current query paramters
- *
- * ## Example usage:
- *
- * If the current URL is `/foo?bar=test` and you want to add a new query parameter, you
- * can do the following:
- *
- * ```
- * const newRoute = mergeQueryString(router, { newParam: 'value' });
- * ```
- * NewRoute will become
- *
- * ```
- * {
- *  pathName: '/foo?bar=test&newParam=value',
- *   path: '/foo?bar=test&newParam=value'
- * }
- * ```
- *
- * @param router Nextjs router instance
- * @param query Key/value pair object containing query paramters
- */
 export const mergeQueryString = (
-  router: NextRouter,
-  query: ParsedUrlQuery
+  router: AppRouter,
+  query: RouterQuery
 ): MergedQueryString => {
   const cleanedQuery = filterQueryString(router, router.query);
-
   const mergedQuery = Object.assign({}, cleanedQuery, query);
 
   const queryArray: string[] = [];
@@ -92,16 +55,11 @@ export const mergeQueryString = (
   return { pathname, path };
 };
 
-/**
- * useQueryParams hook is used just to provide a callback with a nextjs
- * router instance attached to it. The returned method can be called with
- * an object of key/value pairs to route the user with the new query paramters
- */
 export const useQueryParams = (): UseQueryParamReturnedFunction => {
   const router = useRouter();
 
   return useCallback(
-    (query: ParsedUrlQuery, routerAction: 'push' | 'replace' = 'push') => {
+    (query: RouterQuery, routerAction: 'push' | 'replace' = 'push') => {
       const newRoute = mergeQueryString(router, query);
 
       if (newRoute.path !== router.asPath) {
@@ -117,7 +75,7 @@ export const useQueryParams = (): UseQueryParamReturnedFunction => {
 };
 
 export const useUpdateQueryParams = (
-  filter: ParsedUrlQuery
+  filter: RouterQuery
 ): ((key: string, value?: string) => void) => {
   const updateQueryParams = useQueryParams();
 
@@ -134,7 +92,7 @@ export const useUpdateQueryParams = (
 };
 
 export const useBatchUpdateQueryParams = (
-  filter: ParsedUrlQuery
+  filter: RouterQuery
 ): ((items: Record<string, string | undefined>) => void) => {
   const updateQueryParams = useQueryParams();
 

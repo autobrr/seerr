@@ -18,16 +18,12 @@ import {
 } from '@heroicons/react/24/solid';
 import axios from 'axios';
 import { Field, Form, Formik } from 'formik';
-import dynamic from 'next/dynamic';
-import Link from 'next/link';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';
 import * as Yup from 'yup';
 
-const JSONEditor = dynamic(() => import('@app/components/JSONEditor'), {
-  ssr: false,
-});
+const JSONEditor = lazy(() => import('@app/components/JSONEditor'));
 
 const defaultPayload = {
   notification_type: '{{notification_type}}',
@@ -365,23 +361,18 @@ const NotificationsWebhook = () => {
             </div>
             {values.supportVariables && (
               <div className="mt-2">
-                <Link
+                <Button
+                  as="a"
                   href="https://docs.seerr.dev/using-seerr/notifications/webhook#template-variables"
-                  passHref
-                  legacyBehavior
+                  buttonSize="sm"
+                  target="_blank"
+                  rel="noreferrer"
                 >
-                  <Button
-                    as="a"
-                    buttonSize="sm"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <QuestionMarkCircleIcon />
-                    <span>
-                      {intl.formatMessage(messages.templatevariablehelp)}
-                    </span>
-                  </Button>
-                </Link>
+                  <QuestionMarkCircleIcon />
+                  <span>
+                    {intl.formatMessage(messages.templatevariablehelp)}
+                  </span>
+                </Button>
               </div>
             )}
             <div className="form-row">
@@ -509,12 +500,14 @@ const NotificationsWebhook = () => {
               </label>
               <div className="form-input-area">
                 <div className="form-input-field">
-                  <JSONEditor
-                    name="webhook-json-payload"
-                    onUpdate={(value) => setFieldValue('jsonPayload', value)}
-                    value={values.jsonPayload}
-                    onBlur={() => setFieldTouched('jsonPayload')}
-                  />
+                  <Suspense fallback={<LoadingSpinner />}>
+                    <JSONEditor
+                      name="webhook-json-payload"
+                      onUpdate={(value) => setFieldValue('jsonPayload', value)}
+                      value={values.jsonPayload}
+                      onBlur={() => setFieldTouched('jsonPayload')}
+                    />
+                  </Suspense>
                 </div>
                 {errors.jsonPayload &&
                   touched.jsonPayload &&
@@ -533,23 +526,18 @@ const NotificationsWebhook = () => {
                     <ArrowPathIcon />
                     <span>{intl.formatMessage(messages.resetPayload)}</span>
                   </Button>
-                  <Link
+                  <Button
+                    as="a"
                     href="https://docs.seerr.dev/using-seerr/notifications/webhook#template-variables"
-                    passHref
-                    legacyBehavior
+                    buttonSize="sm"
+                    target="_blank"
+                    rel="noreferrer"
                   >
-                    <Button
-                      as="a"
-                      buttonSize="sm"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <QuestionMarkCircleIcon />
-                      <span>
-                        {intl.formatMessage(messages.templatevariablehelp)}
-                      </span>
-                    </Button>
-                  </Link>
+                    <QuestionMarkCircleIcon />
+                    <span>
+                      {intl.formatMessage(messages.templatevariablehelp)}
+                    </span>
+                  </Button>
                 </div>
               </div>
             </div>

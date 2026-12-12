@@ -15,9 +15,9 @@ import {
   UsersIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
-import Image from 'next/image';
-import Link from 'next/link';
-import { useRouter } from 'next/router';
+import Image from '@app/components/Common/Image';
+import Link from '@app/components/Common/Link';
+import { useRouter } from '@app/hooks/useAppRouter';
 import { Fragment, useEffect, useRef } from 'react';
 import { useIntl } from 'react-intl';
 
