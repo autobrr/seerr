@@ -364,8 +364,11 @@ if (isMac) {
   });
 }
 
-const postjectBin = path.join(rootDir, 'node_modules', '.bin', 'postject');
+// Run postject's CLI through node: node_modules/.bin/postject is a .cmd shim
+// on Windows, which execFileSync cannot spawn.
+const postjectCli = path.join(findPackageDir('postject'), 'dist', 'cli.js');
 const postjectArgs = [
+  postjectCli,
   outputBinary,
   'NODE_SEA_BLOB',
   seaBlobPath,
@@ -376,7 +379,10 @@ const postjectArgs = [
 if (isMac) {
   postjectArgs.push('--macho-segment-name', 'NODE_SEA');
 }
-execFileSync(postjectBin, postjectArgs, { stdio: 'inherit', cwd: rootDir });
+execFileSync(process.execPath, postjectArgs, {
+  stdio: 'inherit',
+  cwd: rootDir,
+});
 
 if (isMac) {
   execFileSync('codesign', ['--sign', '-', outputBinary], {
