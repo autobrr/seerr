@@ -1,7 +1,6 @@
 import Header from '@app/components/Common/Header';
 import ListView from '@app/components/Common/ListView';
 import PageTitle from '@app/components/Common/PageTitle';
-import { useRouter } from '@app/hooks/useAppRouter';
 import useDiscover from '@app/hooks/useDiscover';
 import ErrorPage from '@app/pages/_error';
 import defineMessages from '@app/utils/defineMessages';
@@ -10,6 +9,7 @@ import type {
   PersonResult,
   TvResult,
 } from '@server/models/Search';
+import { useSearch } from '@tanstack/react-router';
 import { useIntl } from 'react-intl';
 
 const messages = defineMessages('components.Search', {
@@ -19,7 +19,7 @@ const messages = defineMessages('components.Search', {
 
 const Search = () => {
   const intl = useIntl();
-  const router = useRouter();
+  const { query } = useSearch({ strict: false });
 
   const {
     isLoadingInitialData,
@@ -32,7 +32,7 @@ const Search = () => {
   } = useDiscover<MovieResult | TvResult | PersonResult>(
     `/api/v1/search`,
     {
-      query: router.query.query,
+      query,
     },
     { hideAvailable: false, hideBlocklisted: false, hideRequested: false }
   );

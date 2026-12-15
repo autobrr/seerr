@@ -6,7 +6,6 @@ import ConfirmButton from '@app/components/Common/ConfirmButton';
 import Dropdown from '@app/components/Common/Dropdown';
 import PageTitle from '@app/components/Common/PageTitle';
 import LinkJellyfinQuickConnectModal from '@app/components/UserProfile/UserSettings/UserLinkedAccountsSettings/LinkJellyfinQuickConnectModal';
-import { useRouter } from '@app/hooks/useAppRouter';
 import useSettings from '@app/hooks/useSettings';
 import { Permission, UserType, useUser } from '@app/hooks/useUser';
 import globalMessages from '@app/i18n/globalMessages';
@@ -14,6 +13,7 @@ import defineMessages from '@app/utils/defineMessages';
 import PlexOAuth from '@app/utils/plex';
 import { TrashIcon } from '@heroicons/react/24/solid';
 import { MediaServerType, ServerType } from '@server/constants/server';
+import { useParams } from '@tanstack/react-router';
 import axios from 'axios';
 import { useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -47,13 +47,13 @@ type LinkedAccount = {
 const UserLinkedAccountsSettings = () => {
   const intl = useIntl();
   const settings = useSettings();
-  const router = useRouter();
+  const { userId } = useParams({ strict: false });
   const { user: currentUser } = useUser();
   const {
     user,
     hasPermission,
     revalidate: revalidateUser,
-  } = useUser({ id: Number(router.query.userId) });
+  } = useUser({ id: Number(userId) });
   const { data: passwordInfo } = useSWR<{ hasPassword: boolean }>(
     user ? `/api/v1/user/${user?.id}/settings/password` : null
   );

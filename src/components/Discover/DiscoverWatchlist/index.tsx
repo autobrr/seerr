@@ -2,12 +2,12 @@ import Header from '@app/components/Common/Header';
 import Link from '@app/components/Common/Link';
 import ListView from '@app/components/Common/ListView';
 import PageTitle from '@app/components/Common/PageTitle';
-import { useRouter } from '@app/hooks/useAppRouter';
 import useDiscover from '@app/hooks/useDiscover';
 import { useUser } from '@app/hooks/useUser';
 import ErrorPage from '@app/pages/_error';
 import defineMessages from '@app/utils/defineMessages';
 import type { WatchlistItem } from '@server/interfaces/api/discoverInterfaces';
+import { useLocation, useParams } from '@tanstack/react-router';
 import { useIntl } from 'react-intl';
 
 const messages = defineMessages('components.Discover.DiscoverWatchlist', {
@@ -17,9 +17,10 @@ const messages = defineMessages('components.Discover.DiscoverWatchlist', {
 
 const DiscoverWatchlist = () => {
   const intl = useIntl();
-  const router = useRouter();
+  const { userId } = useParams({ strict: false });
+  const pathname = useLocation({ select: (location) => location.pathname });
   const { user } = useUser({
-    id: Number(router.query.userId),
+    id: Number(userId),
   });
   const { user: currentUser } = useUser();
 
@@ -34,10 +35,10 @@ const DiscoverWatchlist = () => {
     mutate,
   } = useDiscover<WatchlistItem>(
     `/api/v1/${
-      router.pathname.startsWith('/profile')
+      pathname.startsWith('/profile')
         ? `user/${currentUser?.id}`
-        : router.query.userId
-          ? `user/${router.query.userId}`
+        : userId
+          ? `user/${userId}`
           : 'discover'
     }/watchlist`
   );
@@ -47,18 +48,16 @@ const DiscoverWatchlist = () => {
   }
 
   const title = intl.formatMessage(
-    router.query.userId ? messages.watchlist : messages.discoverwatchlist
+    userId ? messages.watchlist : messages.discoverwatchlist
   );
 
   return (
     <>
-      <PageTitle
-        title={[title, router.query.userId ? user?.displayName : '']}
-      />
+      <PageTitle title={[title, userId ? user?.displayName : '']} />
       <div className="mb-5 mt-1">
         <Header
           subtext={
-            router.query.userId ? (
+            userId ? (
               <Link href={`/users/${user?.id}`} className="hover:underline">
                 {user?.displayName}
               </Link>

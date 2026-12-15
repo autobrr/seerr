@@ -1,12 +1,14 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import type { RouterUrl } from '@app/hooks/useAppRouter';
-import { useRouter } from '@app/hooks/useAppRouter';
 import type { Nullable } from '@app/utils/typeHelpers';
+import { useLocation, useNavigate, useSearch } from '@tanstack/react-router';
 import type { Dispatch, SetStateAction } from 'react';
 import { useEffect, useState } from 'react';
 import useDebouncedState from './useDebouncedState';
 
-type Url = RouterUrl;
+interface LastRoute {
+  pathname: string;
+  search: Record<string, string | undefined>;
+}
 
 interface SearchObject {
   searchValue: string;
@@ -17,11 +19,13 @@ interface SearchObject {
 }
 
 const useSearchInput = (): SearchObject => {
-  const router = useRouter();
+  const navigate = useNavigate();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const search = useSearch({ strict: false });
   const [searchOpen, setIsOpen] = useState(false);
-  const [lastRoute, setLastRoute] = useState<Nullable<Url>>(null);
+  const [lastRoute, setLastRoute] = useState<Nullable<LastRoute>>(null);
   const [searchValue, debouncedValue, setSearchValue] = useDebouncedState(
-    (router.query.query as string) ?? ''
+    search.query ?? ''
   );
 
   /**
@@ -33,22 +37,17 @@ const useSearchInput = (): SearchObject => {
    */
   useEffect(() => {
     if (debouncedValue !== '' && searchOpen) {
-      if (router.pathname.startsWith('/search')) {
-        router.replace({
-          pathname: router.pathname,
-          query: {
-            ...router.query,
-            query: debouncedValue,
-          },
+      if (pathname.startsWith('/search')) {
+        navigate({
+          to: '.',
+          search: { ...search, query: debouncedValue },
+          replace: true,
         });
       } else {
-        setLastRoute(router.asPath);
-        router
-          .push({
-            pathname: '/search',
-            query: { query: debouncedValue },
-          })
-          .then(() => window.scrollTo(0, 0));
+        setLastRoute({ pathname, search });
+        navigate({ to: '/search', search: { query: debouncedValue } }).then(
+          () => window.scrollTo(0, 0)
+        );
       }
     }
   }, [debouncedValue]);
@@ -60,15 +59,13 @@ const useSearchInput = (): SearchObject => {
    * (in the case of a deeplink) we take the user back to the index route
    */
   useEffect(() => {
-    if (
-      searchValue === '' &&
-      router.pathname.startsWith('/search') &&
-      !searchOpen
-    ) {
+    if (searchValue === '' && pathname.startsWith('/search') && !searchOpen) {
       if (lastRoute) {
-        router.push(lastRoute).then(() => window.scrollTo(0, 0));
+        navigate({ to: lastRoute.pathname, search: lastRoute.search }).then(
+          () => window.scrollTo(0, 0)
+        );
       } else {
-        router.replace('/').then(() => window.scrollTo(0, 0));
+        navigate({ to: '/', replace: true }).then(() => window.scrollTo(0, 0));
       }
     }
   }, [searchOpen]);
@@ -89,22 +86,18 @@ const useSearchInput = (): SearchObject => {
    * is on /search
    */
   useEffect(() => {
-    if (router.query.query !== debouncedValue) {
-      setSearchValue(
-        router.query.query
-          ? decodeURIComponent(router.query.query as string)
-          : ''
-      );
+    if (search.query !== debouncedValue) {
+      setSearchValue(search.query ? decodeURIComponent(search.query) : '');
 
-      if (!router.pathname.startsWith('/search') && !router.query.query) {
+      if (!pathname.startsWith('/search') && !search.query) {
         setIsOpen(false);
       }
     }
 
-    if (router.pathname.startsWith('/search')) {
+    if (pathname.startsWith('/search')) {
       setIsOpen(true);
     }
-  }, [router, setSearchValue]);
+  }, [pathname, search, setSearchValue]);
 
   const clear = () => {
     setIsOpen(false);

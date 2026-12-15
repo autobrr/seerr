@@ -1,12 +1,12 @@
 import Header from '@app/components/Common/Header';
 import ListView from '@app/components/Common/ListView';
 import PageTitle from '@app/components/Common/PageTitle';
-import { useRouter } from '@app/hooks/useAppRouter';
 import useDiscover from '@app/hooks/useDiscover';
 import globalMessages from '@app/i18n/globalMessages';
 import ErrorPage from '@app/pages/_error';
 import defineMessages from '@app/utils/defineMessages';
 import type { MovieResult } from '@server/models/Search';
+import { useParams } from '@tanstack/react-router';
 import { useIntl } from 'react-intl';
 
 const messages = defineMessages('components.Discover.DiscoverMovieGenre', {
@@ -14,7 +14,7 @@ const messages = defineMessages('components.Discover.DiscoverMovieGenre', {
 });
 
 const DiscoverMovieGenre = () => {
-  const router = useRouter();
+  const { genreId } = useParams({ strict: false });
   const intl = useIntl();
 
   const {
@@ -27,7 +27,7 @@ const DiscoverMovieGenre = () => {
     error,
     firstResultData,
   } = useDiscover<MovieResult, { genre: { id: number; name: string } }>(
-    `/api/v1/discover/movies/genre/${router.query.genreId}`
+    `/api/v1/discover/movies/genre/${genreId}`
   );
 
   if (error) {

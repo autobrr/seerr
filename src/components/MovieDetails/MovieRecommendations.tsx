@@ -2,12 +2,12 @@ import Header from '@app/components/Common/Header';
 import Link from '@app/components/Common/Link';
 import ListView from '@app/components/Common/ListView';
 import PageTitle from '@app/components/Common/PageTitle';
-import { useRouter } from '@app/hooks/useAppRouter';
 import useDiscover from '@app/hooks/useDiscover';
 import ErrorPage from '@app/pages/_error';
 import defineMessages from '@app/utils/defineMessages';
 import type { MovieDetails } from '@server/models/Movie';
 import type { MovieResult } from '@server/models/Search';
+import { useParams } from '@tanstack/react-router';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';
 
@@ -17,10 +17,8 @@ const messages = defineMessages('components.MovieDetails', {
 
 const MovieRecommendations = () => {
   const intl = useIntl();
-  const router = useRouter();
-  const { data: movieData } = useSWR<MovieDetails>(
-    `/api/v1/movie/${router.query.movieId}`
-  );
+  const { movieId } = useParams({ strict: false });
+  const { data: movieData } = useSWR<MovieDetails>(`/api/v1/movie/${movieId}`);
   const {
     isLoadingInitialData,
     isEmpty,
@@ -29,9 +27,7 @@ const MovieRecommendations = () => {
     titles,
     fetchMore,
     error,
-  } = useDiscover<MovieResult>(
-    `/api/v1/movie/${router.query.movieId}/recommendations`
-  );
+  } = useDiscover<MovieResult>(`/api/v1/movie/${movieId}/recommendations`);
 
   if (error) {
     return <ErrorPage statusCode={500} />;

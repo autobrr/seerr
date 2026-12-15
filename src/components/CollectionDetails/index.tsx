@@ -10,7 +10,6 @@ import RequestModal from '@app/components/RequestModal';
 import Slider from '@app/components/Slider';
 import StatusBadge from '@app/components/StatusBadge';
 import TitleCard from '@app/components/TitleCard';
-import { useRouter } from '@app/hooks/useAppRouter';
 import useSettings from '@app/hooks/useSettings';
 import useToasts from '@app/hooks/useToasts';
 import { Permission, useUser } from '@app/hooks/useUser';
@@ -25,6 +24,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { MediaStatus } from '@server/constants/media';
 import type { Collection } from '@server/models/Collection';
+import { useParams } from '@tanstack/react-router';
 import axios from 'axios';
 import { uniq } from 'lodash';
 import { Fragment, useMemo, useState } from 'react';
@@ -46,7 +46,7 @@ interface CollectionDetailsProps {
 
 const CollectionDetails = ({ collection }: CollectionDetailsProps) => {
   const intl = useIntl();
-  const router = useRouter();
+  const { collectionId } = useParams({ strict: false });
   const settings = useSettings();
   const { hasPermission } = useUser();
   const [requestModal, setRequestModal] = useState(false);
@@ -72,7 +72,7 @@ const CollectionDetails = ({ collection }: CollectionDetailsProps) => {
     data,
     error,
     mutate: revalidate,
-  } = useSWR<Collection>(`/api/v1/collection/${router.query.collectionId}`, {
+  } = useSWR<Collection>(`/api/v1/collection/${collectionId}`, {
     fallbackData: collection,
     revalidateOnMount: true,
     refreshInterval: refreshIntervalHelper(

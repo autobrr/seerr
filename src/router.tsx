@@ -3,6 +3,10 @@ import Custom404 from '@app/pages/404';
 import IndexPage from '@app/pages/index';
 import LoginPage from '@app/pages/login';
 import { getBaseUrl } from '@app/utils/baseUrl';
+import { loadPageData } from '@app/utils/documentData';
+import type { Collection } from '@server/models/Collection';
+import type { MovieDetails } from '@server/models/Movie';
+import type { TvDetails } from '@server/models/Tv';
 import type { RouteComponent } from '@tanstack/react-router';
 import {
   createRootRoute,
@@ -11,31 +15,55 @@ import {
   lazyRouteComponent,
 } from '@tanstack/react-router';
 
+type Search = Record<string, string | undefined>;
+
 const rootRoute = createRootRoute({
   component: App,
   notFoundComponent: Custom404,
+  validateSearch: (search): Search => search as Search,
 });
 
-const r = (path: string, component: RouteComponent) =>
+const r = <TPath extends string>(path: TPath, component: RouteComponent) =>
   createRoute({
     getParentRoute: () => rootRoute,
     path,
     component,
   });
 
-const lazy = (
-  path: string,
+const lazy = <TPath extends string>(
+  path: TPath,
   loader: () => Promise<{ default: RouteComponent }>
 ) => r(path, lazyRouteComponent(loader));
+
+/**
+ * A page that needs data before it renders. The data is requested once per
+ * visit to the page, alongside the page's code, and the page keeps it fresh
+ * from there.
+ */
+const lazyWithData = <TPath extends string, TData>(
+  path: TPath,
+  loader: () => Promise<{ default: RouteComponent }>,
+  url: (id: string) => string
+) =>
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path,
+    component: lazyRouteComponent(loader),
+    loader: ({ params }) =>
+      loadPageData<TData>(url(Object.values<string>(params)[0])),
+    staleTime: Infinity,
+    gcTime: 0,
+  });
 
 const routeTree = rootRoute.addChildren([
   r('/', IndexPage),
   r('/404', Custom404),
   r('/login', LoginPage),
   lazy('/blocklist', () => import('@app/pages/blocklist')),
-  lazy(
+  lazyWithData<'/collection/$collectionId', Collection>(
     '/collection/$collectionId',
-    () => import('@app/pages/collection/[collectionId]')
+    () => import('@app/pages/collection/[collectionId]'),
+    (collectionId) => `/api/v1/collection/${collectionId}`
   ),
   lazy('/discover/movies', () => import('@app/pages/discover/movies')),
   lazy(
@@ -86,7 +114,11 @@ const routeTree = rootRoute.addChildren([
   lazy('/issues', () => import('@app/pages/issues')),
   lazy('/issues/$issueId', () => import('@app/pages/issues/[issueId]')),
   lazy('/login/plex/loading', () => import('@app/pages/login/plex/loading')),
-  lazy('/movie/$movieId', () => import('@app/pages/movie/[movieId]')),
+  lazyWithData<'/movie/$movieId', MovieDetails>(
+    '/movie/$movieId',
+    () => import('@app/pages/movie/[movieId]'),
+    (movieId) => `/api/v1/movie/${movieId}`
+  ),
   lazy('/movie/$movieId/cast', () => import('@app/pages/movie/[movieId]/cast')),
   lazy('/movie/$movieId/crew', () => import('@app/pages/movie/[movieId]/crew')),
   lazy(
@@ -197,7 +229,11 @@ const routeTree = rootRoute.addChildren([
   lazy('/settings/services', () => import('@app/pages/settings/services')),
   lazy('/settings/users', () => import('@app/pages/settings/users')),
   lazy('/setup', () => import('@app/pages/setup')),
-  lazy('/tv/$tvId', () => import('@app/pages/tv/[tvId]')),
+  lazyWithData<'/tv/$tvId', TvDetails>(
+    '/tv/$tvId',
+    () => import('@app/pages/tv/[tvId]'),
+    (tvId) => `/api/v1/tv/${tvId}`
+  ),
   lazy('/tv/$tvId/cast', () => import('@app/pages/tv/[tvId]/cast')),
   lazy('/tv/$tvId/crew', () => import('@app/pages/tv/[tvId]/crew')),
   lazy(
@@ -265,6 +301,19 @@ export const router = createRouter({
   routeTree,
   basepath: getBaseUrl() || '/',
   scrollRestoration: true,
+  // Search params are plain strings, as they are in the URL
+  parseSearch: (searchStr) =>
+    Object.fromEntries(new URLSearchParams(searchStr)),
+  stringifySearch: (search) => {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(search)) {
+      if (value !== undefined && value !== null && value !== '') {
+        params.set(key, String(value));
+      }
+    }
+    const searchStr = params.toString();
+    return searchStr ? `?${searchStr}` : '';
+  },
 });
 
 declare module '@tanstack/react-router' {

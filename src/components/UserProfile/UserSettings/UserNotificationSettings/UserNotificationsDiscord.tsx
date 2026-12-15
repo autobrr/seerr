@@ -2,7 +2,6 @@ import Alert from '@app/components/Common/Alert';
 import Button from '@app/components/Common/Button';
 import LoadingSpinner from '@app/components/Common/LoadingSpinner';
 import NotificationTypeSelector from '@app/components/NotificationTypeSelector';
-import { useRouter } from '@app/hooks/useAppRouter';
 import useToasts from '@app/hooks/useToasts';
 import { useUser } from '@app/hooks/useUser';
 import globalMessages from '@app/i18n/globalMessages';
@@ -14,6 +13,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { DISCORD_SNOWFLAKE_REGEX } from '@server/constants/discord';
 import type { UserSettingsNotificationsResponse } from '@server/interfaces/api/userSettingsInterfaces';
+import { useParams } from '@tanstack/react-router';
 import axios from 'axios';
 import { Field, Form, Formik } from 'formik';
 import { useIntl } from 'react-intl';
@@ -40,8 +40,8 @@ const messages = defineMessages(
 const UserNotificationsDiscord = () => {
   const intl = useIntl();
   const { addToast } = useToasts();
-  const router = useRouter();
-  const { user } = useUser({ id: Number(router.query.userId) });
+  const { userId } = useParams({ strict: false });
+  const { user } = useUser({ id: Number(userId) });
   const { user: currentUser } = useUser();
   const {
     data,

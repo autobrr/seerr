@@ -3,10 +3,10 @@ import Link from '@app/components/Common/Link';
 import LoadingSpinner from '@app/components/Common/LoadingSpinner';
 import PageTitle from '@app/components/Common/PageTitle';
 import PersonCard from '@app/components/PersonCard';
-import { useRouter } from '@app/hooks/useAppRouter';
 import ErrorPage from '@app/pages/_error';
 import defineMessages from '@app/utils/defineMessages';
 import type { TvDetails } from '@server/models/Tv';
+import { useParams } from '@tanstack/react-router';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';
 
@@ -15,9 +15,9 @@ const messages = defineMessages('components.TvDetails.TvCrew', {
 });
 
 const TvCrew = () => {
-  const router = useRouter();
+  const { tvId } = useParams({ strict: false });
   const intl = useIntl();
-  const { data, error } = useSWR<TvDetails>(`/api/v1/tv/${router.query.tvId}`);
+  const { data, error } = useSWR<TvDetails>(`/api/v1/tv/${tvId}`);
 
   if (!data && !error) {
     return <LoadingSpinner />;

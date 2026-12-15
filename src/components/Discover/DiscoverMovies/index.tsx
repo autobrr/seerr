@@ -8,7 +8,6 @@ import {
   countActiveFilters,
   prepareFilterValues,
 } from '@app/components/Discover/constants';
-import { useRouter } from '@app/hooks/useAppRouter';
 import useDiscover from '@app/hooks/useDiscover';
 import { useUpdateQueryParams } from '@app/hooks/useUpdateQueryParams';
 import ErrorPage from '@app/pages/_error';
@@ -16,6 +15,7 @@ import defineMessages from '@app/utils/defineMessages';
 import { BarsArrowDownIcon, FunnelIcon } from '@heroicons/react/24/solid';
 import type { MovieSortOptions as TMDBSortOptions } from '@server/api/themoviedb';
 import type { MovieResult } from '@server/models/Search';
+import { useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useIntl } from 'react-intl';
 
@@ -46,10 +46,10 @@ const SortOptions: Record<string, TMDBSortOptions> = {
 
 const DiscoverMovies = () => {
   const intl = useIntl();
-  const router = useRouter();
+  const search = useSearch({ strict: false });
   const updateQueryParams = useUpdateQueryParams({});
 
-  const preparedFilters = prepareFilterValues(router.query);
+  const preparedFilters = prepareFilterValues(search);
 
   const {
     isLoadingInitialData,

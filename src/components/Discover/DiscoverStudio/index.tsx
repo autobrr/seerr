@@ -2,13 +2,13 @@ import CachedImage from '@app/components/Common/CachedImage';
 import Header from '@app/components/Common/Header';
 import ListView from '@app/components/Common/ListView';
 import PageTitle from '@app/components/Common/PageTitle';
-import { useRouter } from '@app/hooks/useAppRouter';
 import useDiscover from '@app/hooks/useDiscover';
 import globalMessages from '@app/i18n/globalMessages';
 import ErrorPage from '@app/pages/_error';
 import defineMessages from '@app/utils/defineMessages';
 import type { MovieResult } from '@server/models/Search';
 import type { ProductionCompany } from '@server/models/common';
+import { useParams } from '@tanstack/react-router';
 import { useIntl } from 'react-intl';
 
 const messages = defineMessages('components.Discover.DiscoverStudio', {
@@ -16,7 +16,7 @@ const messages = defineMessages('components.Discover.DiscoverStudio', {
 });
 
 const DiscoverMovieStudio = () => {
-  const router = useRouter();
+  const { studioId } = useParams({ strict: false });
   const intl = useIntl();
 
   const {
@@ -29,7 +29,7 @@ const DiscoverMovieStudio = () => {
     error,
     firstResultData,
   } = useDiscover<MovieResult, { studio: ProductionCompany }>(
-    `/api/v1/discover/movies/studio/${router.query.studioId}`
+    `/api/v1/discover/movies/studio/${studioId}`
   );
 
   if (error) {

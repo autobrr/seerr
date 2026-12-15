@@ -1,6 +1,6 @@
-import { useRouter } from '@app/hooks/useAppRouter';
 import type { User } from '@app/hooks/useUser';
 import { useUser } from '@app/hooks/useUser';
+import { useLocation, useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef } from 'react';
 
 interface UserContextProps {
@@ -8,26 +8,33 @@ interface UserContextProps {
   children?: React.ReactNode;
 }
 
+/**
+ * This UserContext serves the purpose of making sure the user is logged in
+ * for the whole visit. The server only sends pages that need a user to
+ * someone who is signed in, so this covers a session that ends while the
+ * app is open.
+ */
 export const UserContext = ({ initialUser, children }: UserContextProps) => {
   const { user, error, revalidate } = useUser({ initialData: initialUser });
-  const router = useRouter();
+  const navigate = useNavigate();
+  const pathname = useLocation({ select: (location) => location.pathname });
   const routing = useRef(false);
 
   useEffect(() => {
     revalidate();
-  }, [router.pathname, revalidate]);
+  }, [pathname, revalidate]);
 
   useEffect(() => {
-    if (router.pathname.match(/(setup|login|resetpassword)/)) {
+    if (pathname.match(/(setup|login|resetpassword)/)) {
       routing.current = false;
       return;
     }
 
     if ((!user || error) && !routing.current) {
       routing.current = true;
-      router.replace('/login');
+      navigate({ to: '/login', replace: true });
     }
-  }, [router, user, error]);
+  }, [navigate, pathname, user, error]);
 
   return <>{children}</>;
 };

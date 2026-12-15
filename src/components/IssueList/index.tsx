@@ -3,7 +3,6 @@ import Header from '@app/components/Common/Header';
 import LoadingSpinner from '@app/components/Common/LoadingSpinner';
 import PageTitle from '@app/components/Common/PageTitle';
 import IssueItem from '@app/components/IssueList/IssueItem';
-import { useRouter } from '@app/hooks/useAppRouter';
 import { useUpdateQueryParams } from '@app/hooks/useUpdateQueryParams';
 import globalMessages from '@app/i18n/globalMessages';
 import defineMessages from '@app/utils/defineMessages';
@@ -14,6 +13,7 @@ import {
   FunnelIcon,
 } from '@heroicons/react/24/solid';
 import type { IssueResultsResponse } from '@server/interfaces/api/issueInterfaces';
+import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';
@@ -35,12 +35,13 @@ type Sort = 'added' | 'modified';
 
 const IssueList = () => {
   const intl = useIntl();
-  const router = useRouter();
+  const navigate = useNavigate();
+  const search = useSearch({ strict: false });
   const [currentFilter, setCurrentFilter] = useState<Filter>(Filter.OPEN);
   const [currentSort, setCurrentSort] = useState<Sort>('added');
   const [currentPageSize, setCurrentPageSize] = useState<number>(10);
 
-  const page = router.query.page ? Number(router.query.page) : 1;
+  const page = search.page ? Number(search.page) : 1;
   const pageIndex = page - 1;
   const updateQueryParams = useUpdateQueryParams({ page: page.toString() });
 
@@ -63,10 +64,10 @@ const IssueList = () => {
     }
 
     // If filter value is provided in query, use that instead
-    if (Object.values(Filter).includes(router.query.filter as Filter)) {
-      setCurrentFilter(router.query.filter as Filter);
+    if (Object.values(Filter).includes(search.filter as Filter)) {
+      setCurrentFilter(search.filter as Filter);
     }
-  }, [router.query.filter]);
+  }, [search.filter]);
 
   // Set filter values to local storage any time they are changed
   useEffect(() => {
@@ -106,12 +107,7 @@ const IssueList = () => {
               name="filter"
               onChange={(e) => {
                 setCurrentFilter(e.target.value as Filter);
-                router.push({
-                  pathname: router.pathname,
-                  query: router.query.userId
-                    ? { userId: router.query.userId }
-                    : {},
-                });
+                navigate({ to: '.', search: {} });
               }}
               value={currentFilter}
               className="rounded-r-only"
@@ -136,12 +132,7 @@ const IssueList = () => {
               name="sort"
               onChange={(e) => {
                 setCurrentSort(e.target.value as Sort);
-                router.push({
-                  pathname: router.pathname,
-                  query: router.query.userId
-                    ? { userId: router.query.userId }
-                    : {},
-                });
+                navigate({ to: '.', search: {} });
               }}
               value={currentSort}
               className="rounded-r-only"
@@ -210,14 +201,9 @@ const IssueList = () => {
                     name="pageSize"
                     onChange={(e) => {
                       setCurrentPageSize(Number(e.target.value));
-                      router
-                        .push({
-                          pathname: router.pathname,
-                          query: router.query.userId
-                            ? { userId: router.query.userId }
-                            : {},
-                        })
-                        .then(() => window.scrollTo(0, 0));
+                      navigate({ to: '.', search: {} }).then(() =>
+                        window.scrollTo(0, 0)
+                      );
                     }}
                     value={currentPageSize}
                     className="short inline"

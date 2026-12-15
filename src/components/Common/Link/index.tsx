@@ -1,48 +1,38 @@
-import type { RouterUrl } from '@app/hooks/useAppRouter';
-import { parseUrlTarget } from '@app/hooks/useAppRouter';
-import { Link as TanStackLink } from '@tanstack/react-router';
-import type { AnchorHTMLAttributes, ReactNode } from 'react';
+import { Link as RouterLink } from '@tanstack/react-router';
+import type { AnchorHTMLAttributes } from 'react';
 import { forwardRef } from 'react';
 
-export interface AppLinkProps extends Omit<
-  AnchorHTMLAttributes<HTMLAnchorElement>,
-  'href'
-> {
-  href: RouterUrl;
-  as?: string;
+export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
+  /** A path in the app, with an optional query string, or an external URL. */
+  href: string;
   replace?: boolean;
-  children?: ReactNode;
 }
-
-export type LinkProps = AppLinkProps;
 
 const EXTERNAL_RE = /^(https?:\/\/|mailto:|tel:)/;
 
-const Link = forwardRef<HTMLAnchorElement, AppLinkProps>(
-  ({ href, as, replace, children, ...rest }, ref) => {
-    const resolvedHref = as ?? href;
-
-    if (typeof resolvedHref === 'string' && EXTERNAL_RE.test(resolvedHref)) {
+const Link = forwardRef<HTMLAnchorElement, LinkProps>(
+  ({ href, replace, children, ...rest }, ref) => {
+    if (EXTERNAL_RE.test(href)) {
       return (
-        <a ref={ref} href={resolvedHref} {...rest}>
+        <a ref={ref} href={href} {...rest}>
           {children}
         </a>
       );
     }
 
-    const target = parseUrlTarget(resolvedHref, '/');
+    const url = new URL(href, window.location.origin);
 
     return (
-      <TanStackLink
+      <RouterLink
         ref={ref}
-        to={target.to}
-        search={target.search as never}
-        hash={target.hash}
+        to={url.pathname}
+        search={Object.fromEntries(url.searchParams)}
+        hash={url.hash.slice(1) || undefined}
         replace={replace}
-        {...(rest as Record<string, unknown>)}
+        {...rest}
       >
         {children}
-      </TanStackLink>
+      </RouterLink>
     );
   }
 );

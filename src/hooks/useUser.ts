@@ -1,8 +1,8 @@
-import { useRouter } from '@app/hooks/useAppRouter';
 import { UserType } from '@server/constants/user';
 import type { PermissionCheckOptions } from '@server/lib/permissions';
 import { hasPermission, Permission } from '@server/lib/permissions';
 import type { NotificationAgentKey } from '@server/lib/settings';
+import { useLocation } from '@tanstack/react-router';
 import type { MutatorCallback } from 'swr';
 import useSWR from 'swr';
 
@@ -56,10 +56,10 @@ export const useUser = ({
   id,
   initialData,
 }: { id?: number; initialData?: User } = {}): UserHookResponse => {
-  const router = useRouter();
-  const isAuthPage = /^\/(login|setup|resetpassword(?:\/|$))/.test(
-    router.pathname
-  );
+  const isAuthPage = useLocation({
+    select: (location) =>
+      /^\/(login|setup|resetpassword(?:\/|$))/.test(location.pathname),
+  });
 
   const {
     data,

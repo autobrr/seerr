@@ -26,7 +26,6 @@ import RequestModal from '@app/components/RequestModal';
 import Slider from '@app/components/Slider';
 import StatusBadge from '@app/components/StatusBadge';
 import Season from '@app/components/TvDetails/Season';
-import { useRouter } from '@app/hooks/useAppRouter';
 import useDeepLinks from '@app/hooks/useDeepLinks';
 import useLocale from '@app/hooks/useLocale';
 import useSettings from '@app/hooks/useSettings';
@@ -65,6 +64,7 @@ import {
 import { MediaServerType, ServerType } from '@server/constants/server';
 import type { TvDetails as TvDetailsType } from '@server/models/Tv';
 import type { Crew } from '@server/models/common';
+import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import axios from 'axios';
 import { countries } from 'country-flag-icons';
 import 'country-flag-icons/3x2/flags.css';
@@ -126,7 +126,9 @@ interface TvDetailsProps {
 const TvDetails = ({ tv }: TvDetailsProps) => {
   const settings = useSettings();
   const { user, hasPermission } = useUser();
-  const router = useRouter();
+  const navigate = useNavigate();
+  const { tvId } = useParams({ strict: false });
+  const { manage } = useSearch({ strict: false });
   const intl = useIntl();
   const { locale } = useLocale();
   const [showRequestModal, setShowRequestModal] = useState(false);
@@ -146,15 +148,13 @@ const TvDetails = ({ tv }: TvDetailsProps) => {
     data,
     error,
     mutate: revalidate,
-  } = useSWR<TvDetailsType>(`/api/v1/tv/${router.query.tvId}`, {
+  } = useSWR<TvDetailsType>(`/api/v1/tv/${tvId}`, {
     fallbackData: tv,
     refreshInterval: (latest) =>
       mediaRefreshInterval(latest?.mediaInfo, sawDownload, 15000),
   });
 
-  const { data: ratingData } = useSWR<RTRating>(
-    `/api/v1/tv/${router.query.tvId}/ratings`
-  );
+  const { data: ratingData } = useSWR<RTRating>(`/api/v1/tv/${tvId}/ratings`);
 
   const sortedCrew = useMemo(
     () => sortCrewPriority(data?.credits.crew ?? []),
@@ -162,18 +162,11 @@ const TvDetails = ({ tv }: TvDetailsProps) => {
   );
 
   useEffect(() => {
-    if (router.query.manage === '1') {
+    if (manage === '1') {
       setShowManager(true);
-      router.replace(
-        {
-          pathname: router.pathname,
-          query: { tvId: router.query.tvId },
-        },
-        undefined,
-        { shallow: true }
-      );
+      navigate({ to: '.', search: {}, replace: true });
     }
-  }, [router, router.query.manage]);
+  }, [navigate, manage]);
 
   const closeBlocklistModal = useCallback(
     () => setShowBlocklistModal(false),
@@ -556,14 +549,7 @@ const TvDetails = ({ tv }: TvDetailsProps) => {
         mediaType="tv"
         onClose={() => {
           setShowManager(false);
-          router.replace(
-            {
-              pathname: router.pathname,
-              query: { tvId: router.query.tvId },
-            },
-            undefined,
-            { shallow: true }
-          );
+          navigate({ to: '.', search: {}, replace: true });
         }}
         revalidate={() => revalidate()}
         show={showManager}
@@ -1365,11 +1351,7 @@ const TvDetails = ({ tv }: TvDetailsProps) => {
       {data.credits.cast.length > 0 && (
         <>
           <div className="slider-header">
-            <Link
-              href="/tv/[tvId]/cast"
-              as={`/tv/${data.id}/cast`}
-              className="slider-title"
-            >
+            <Link href={`/tv/${data.id}/cast`} className="slider-title">
               <span>{intl.formatMessage(messages.cast)}</span>
               <ArrowRightCircleIcon />
             </Link>
@@ -1393,14 +1375,14 @@ const TvDetails = ({ tv }: TvDetailsProps) => {
       <MediaSlider
         sliderKey="recommendations"
         title={intl.formatMessage(messages.recommendations)}
-        url={`/api/v1/tv/${router.query.tvId}/recommendations`}
+        url={`/api/v1/tv/${tvId}/recommendations`}
         linkUrl={`/tv/${data.id}/recommendations`}
         hideWhenEmpty
       />
       <MediaSlider
         sliderKey="similar"
         title={intl.formatMessage(messages.similar)}
-        url={`/api/v1/tv/${router.query.tvId}/similar`}
+        url={`/api/v1/tv/${tvId}/similar`}
         linkUrl={`/tv/${data.id}/similar`}
         hideWhenEmpty
       />

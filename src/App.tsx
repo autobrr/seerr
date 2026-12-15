@@ -8,16 +8,13 @@ import { InteractionProvider } from '@app/context/InteractionContext';
 import { LanguageContext } from '@app/context/LanguageContext';
 import { SettingsProvider } from '@app/context/SettingsContext';
 import { UserContext } from '@app/context/UserContext';
-import useAppRouter from '@app/hooks/useAppRouter';
-import type { User } from '@app/hooks/useUser';
 import { Permission, useUser } from '@app/hooks/useUser';
 import '@app/styles/globals.css';
+import { initialSettings, initialUser } from '@app/utils/documentData';
 import { polyfillIntl } from '@app/utils/polyfillIntl';
 import '@fontsource-variable/inter';
-import { MediaServerType } from '@server/constants/server';
-import type { PublicSettingsResponse } from '@server/interfaces/api/settingsInterfaces';
 import type { AvailableLocale } from '@server/types/languages';
-import { Outlet } from '@tanstack/react-router';
+import { Outlet, useLocation } from '@tanstack/react-router';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { Toaster } from 'react-hot-toast';
@@ -106,36 +103,8 @@ const loadLocaleData = (locale: AvailableLocale): Promise<any> => {
 
 type MessagesType = Record<string, string>;
 
-const defaultSettings: PublicSettingsResponse = {
-  initialized: false,
-  applicationTitle: 'Seerr',
-  applicationUrl: '',
-  hideAvailable: false,
-  hideBlocklisted: false,
-  hideRequested: false,
-  movie4kEnabled: false,
-  series4kEnabled: false,
-  localLogin: true,
-  mediaServerLogin: true,
-  discoverRegion: '',
-  streamingRegion: '',
-  originalLanguage: '',
-  mediaServerType: MediaServerType.NOT_CONFIGURED,
-  partialRequestsEnabled: true,
-  enableSpecialEpisodes: false,
-  cacheImages: false,
-  vapidPublic: '',
-  enablePushRegistration: false,
-  locale: 'en',
-  emailEnabled: false,
-  newPlexLogin: true,
-  youtubeUrl: '',
-  versionCheck: true,
-  plexClientIdentifier: '',
-};
-
 const AppBadgeUpdater = () => {
-  const router = useAppRouter();
+  const pathname = useLocation({ select: (location) => location.pathname });
   const { hasPermission } = useUser();
 
   useEffect(() => {
@@ -152,7 +121,7 @@ const AppBadgeUpdater = () => {
     const handleBadgeUpdate = () => {
       if ('setAppBadge' in newNavigator) {
         if (
-          !router.pathname.match(/(login|setup|resetpassword)/) &&
+          !pathname.match(/(login|setup|resetpassword)/) &&
           hasPermission(Permission.ADMIN)
         ) {
           requestsCount().then((data) => {
@@ -174,90 +143,36 @@ const AppBadgeUpdater = () => {
     return () => {
       window.removeEventListener('focus', handleBadgeUpdate);
     };
-  }, [hasPermission, router.pathname]);
+  }, [hasPermission, pathname]);
 
   return null;
 };
 
+const initialLocale = (initialUser?.settings?.locale ||
+  initialSettings.locale) as AvailableLocale;
+
 const App = () => {
-  const router = useAppRouter();
-  const [ready, setReady] = useState(false);
-  const [initialUser, setInitialUser] = useState<User | undefined>(undefined);
-  const [currentSettings, setCurrentSettings] =
-    useState<PublicSettingsResponse>(defaultSettings);
-  const [loadedMessages, setMessages] = useState<MessagesType>({});
-  const [currentLocale, setLocale] = useState<AvailableLocale>('en');
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const [loadedMessages, setMessages] = useState<MessagesType>();
+  const [currentLocale, setLocale] = useState<AvailableLocale>(initialLocale);
 
   useEffect(() => {
     let cancelled = false;
 
-    const bootstrap = async () => {
-      let settings = defaultSettings;
-      let user: User | undefined = undefined;
-
-      try {
-        const settingsRes = await axios.get<PublicSettingsResponse>(
-          '/api/v1/settings/public'
-        );
-        settings = settingsRes.data;
-
-        if (!settings.initialized) {
-          if (!router.pathname.match(/(setup|login\/plex)/)) {
-            await router.replace('/setup');
-          }
-        } else {
-          try {
-            const userRes = await axios.get<User>('/api/v1/auth/me');
-            user = userRes.data;
-
-            if (router.pathname.match(/(setup|login)/)) {
-              await router.replace('/');
-            }
-          } catch {
-            if (!router.pathname.match(/(login|setup|resetpassword)/)) {
-              await router.replace('/login');
-            }
-          }
+    Promise.all([loadLocaleData(currentLocale), polyfillIntl()]).then(
+      ([messages]) => {
+        if (!cancelled) {
+          setMessages(messages.default ?? messages);
         }
-      } catch {
-        // Allow rendering even if settings fetch fails
       }
-
-      const locale = (
-        user?.settings?.locale ? user.settings.locale : settings.locale
-      ) as AvailableLocale;
-
-      const localeMod = await loadLocaleData(locale);
-      await polyfillIntl();
-
-      if (!cancelled) {
-        setCurrentSettings(settings);
-        setInitialUser(user);
-        setLocale(locale);
-        setMessages(localeMod.default ?? localeMod);
-        document.title = settings.applicationTitle || 'Seerr';
-        setReady(true);
-      }
-    };
-
-    bootstrap();
+    );
 
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [currentLocale]);
 
-  useEffect(() => {
-    if (!ready) {
-      return;
-    }
-    loadLocaleData(currentLocale).then((mod) =>
-      setMessages(mod.default ?? mod)
-    );
-  }, [currentLocale, ready]);
-
-  if (!ready) {
+  if (!loadedMessages) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-gray-900">
         <LoadingSpinner />
@@ -265,9 +180,7 @@ const App = () => {
     );
   }
 
-  const isBareRoute = Boolean(
-    router.pathname.match(/(login|setup|resetpassword)/)
-  );
+  const isBareRoute = Boolean(pathname.match(/(login|setup|resetpassword)/));
 
   return (
     <SWRConfig
@@ -287,9 +200,9 @@ const App = () => {
           messages={loadedMessages}
         >
           <LoadingBar />
-          <SettingsProvider currentSettings={currentSettings}>
+          <SettingsProvider currentSettings={initialSettings}>
             <InteractionProvider>
-              <PWAHeader applicationTitle={currentSettings.applicationTitle} />
+              <PWAHeader applicationTitle={initialSettings.applicationTitle} />
               <AppBadgeUpdater />
               <StatusChecker />
               <ServiceWorkerSetup />

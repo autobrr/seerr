@@ -1,81 +1,39 @@
-import type { AppRouter, RouterQuery } from '@app/hooks/useAppRouter';
-import { useRouter } from '@app/hooks/useAppRouter';
+import { useNavigate } from '@tanstack/react-router';
 import { useCallback } from 'react';
 
+type Query = Record<string, string | undefined>;
+
 type UseQueryParamReturnedFunction = (
-  query: RouterQuery,
+  query: Query,
   routerAction?: 'push' | 'replace'
 ) => void;
 
-interface MergedQueryString {
-  pathname: string;
-  path: string;
-}
-
-export const filterQueryString = (
-  router: AppRouter,
-  filters: RouterQuery
-): RouterQuery => {
-  const cleanedFilters: RouterQuery = {};
-
-  Object.keys(filters).forEach((key) => {
-    if (!router.pathname.match(new RegExp(`${key}`))) {
-      cleanedFilters[key] = filters[key];
-    }
-  });
-
-  return cleanedFilters;
-};
-
-export const mergeQueryString = (
-  router: AppRouter,
-  query: RouterQuery
-): MergedQueryString => {
-  const cleanedQuery = filterQueryString(router, router.query);
-  const mergedQuery = Object.assign({}, cleanedQuery, query);
-
-  const queryArray: string[] = [];
-
-  Object.keys(mergedQuery).map((key) => {
-    if (mergedQuery[key]) {
-      queryArray.push(`${key}=${mergedQuery[key]}`);
-    }
-  });
-
-  const pathWithoutQuery = router.asPath.match(/(.*)\?.*/);
-  const asPath = pathWithoutQuery ? pathWithoutQuery[1] : router.asPath;
-
-  const pathname = `${router.pathname}${
-    queryArray.length > 0 ? `?${queryArray.join('&')}` : ''
-  }`;
-  const path = `${asPath}${
-    queryArray.length > 0 ? `?${queryArray.join('&')}` : ''
-  }`;
-
-  return { pathname, path };
-};
-
+/**
+ * Merges the given params into the search params of the current page.
+ * Params with an empty value are removed.
+ */
 export const useQueryParams = (): UseQueryParamReturnedFunction => {
-  const router = useRouter();
+  const navigate = useNavigate();
 
   return useCallback(
-    (query: RouterQuery, routerAction: 'push' | 'replace' = 'push') => {
-      const newRoute = mergeQueryString(router, query);
-
-      if (newRoute.path !== router.asPath) {
-        if (routerAction === 'replace') {
-          router.replace(newRoute.pathname, newRoute.path);
-        } else {
-          router.push(newRoute.pathname, newRoute.path);
-        }
-      }
+    (query: Query, routerAction: 'push' | 'replace' = 'push') => {
+      navigate({
+        to: '.',
+        search: (current) =>
+          Object.fromEntries(
+            Object.entries({ ...current, ...query }).filter(
+              ([, value]) => !!value
+            )
+          ),
+        replace: routerAction === 'replace',
+      });
     },
-    [router]
+    [navigate]
   );
 };
 
 export const useUpdateQueryParams = (
-  filter: RouterQuery
+  filter: Query
 ): ((key: string, value?: string) => void) => {
   const updateQueryParams = useQueryParams();
 
@@ -92,7 +50,7 @@ export const useUpdateQueryParams = (
 };
 
 export const useBatchUpdateQueryParams = (
-  filter: RouterQuery
+  filter: Query
 ): ((items: Record<string, string | undefined>) => void) => {
   const updateQueryParams = useQueryParams();
 

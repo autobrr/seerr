@@ -7,7 +7,6 @@ import RequestCard from '@app/components/RequestCard';
 import Slider from '@app/components/Slider';
 import TmdbTitleCard from '@app/components/TitleCard/TmdbTitleCard';
 import ProfileHeader from '@app/components/UserProfile/ProfileHeader';
-import { useRouter } from '@app/hooks/useAppRouter';
 import { Permission, UserType, useUser } from '@app/hooks/useUser';
 import ErrorPage from '@app/pages/_error';
 import defineMessages from '@app/utils/defineMessages';
@@ -20,6 +19,7 @@ import type {
 } from '@server/interfaces/api/userInterfaces';
 import type { MovieDetails } from '@server/models/Movie';
 import type { TvDetails } from '@server/models/Tv';
+import { useParams } from '@tanstack/react-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';
@@ -44,9 +44,9 @@ type MediaTitle = MovieDetails | TvDetails;
 
 const UserProfile = () => {
   const intl = useIntl();
-  const router = useRouter();
+  const { userId } = useParams({ strict: false });
   const { user, error } = useUser({
-    id: Number(router.query.userId),
+    id: Number(userId),
   });
   const { user: currentUser, hasPermission: currentHasPermission } = useUser();
   const [availableTitles, setAvailableTitles] = useState<

@@ -4,14 +4,14 @@ import PageTitle from '@app/components/Common/PageTitle';
 import type { SettingsRoute } from '@app/components/Common/SettingsTabs';
 import SettingsTabs from '@app/components/Common/SettingsTabs';
 import ProfileHeader from '@app/components/UserProfile/ProfileHeader';
-import { useRouter } from '@app/hooks/useAppRouter';
 import useSettings from '@app/hooks/useSettings';
 import { useUser } from '@app/hooks/useUser';
 import globalMessages from '@app/i18n/globalMessages';
 import ErrorPage from '@app/pages/_error';
 import defineMessages from '@app/utils/defineMessages';
 import type { UserSettingsNotificationsResponse } from '@server/interfaces/api/userSettingsInterfaces';
-import { hasPermission, Permission } from '@server/lib/permissions';
+import { Permission, hasPermission } from '@server/lib/permissions';
+import { useLocation, useParams } from '@tanstack/react-router';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';
 
@@ -30,10 +30,11 @@ type UserSettingsProps = {
 };
 
 const UserSettings = ({ children }: UserSettingsProps) => {
-  const router = useRouter();
+  const { userId } = useParams({ strict: false });
+  const pathname = useLocation({ select: (location) => location.pathname });
   const settings = useSettings();
   const { user: currentUser } = useUser();
-  const { user, error } = useUser({ id: Number(router.query.userId) });
+  const { user, error } = useUser({ id: Number(userId) });
   const intl = useIntl();
   const { data } = useSWR<UserSettingsNotificationsResponse>(
     user ? `/api/v1/user/${user?.id}/settings/notifications` : null
@@ -110,7 +111,7 @@ const UserSettings = ({ children }: UserSettingsProps) => {
   }
 
   settingsRoutes.forEach((settingsRoute) => {
-    settingsRoute.route = router.asPath.includes('/profile')
+    settingsRoute.route = pathname.includes('/profile')
       ? `/profile${settingsRoute.route}`
       : `/users/${user.id}${settingsRoute.route}`;
   });
