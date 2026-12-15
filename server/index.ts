@@ -6,6 +6,10 @@ import { Session } from '@server/entity/Session';
 import { User } from '@server/entity/User';
 import { initI18n } from '@server/i18n';
 import { startJobs } from '@server/job/schedule';
+import {
+  createDocumentHandler,
+  createPreloadResolver,
+} from '@server/lib/document';
 import notificationManager from '@server/lib/notifications';
 import DiscordAgent from '@server/lib/notifications/agents/discord';
 import EmailAgent from '@server/lib/notifications/agents/email';
@@ -20,6 +24,7 @@ import WebPushAgent from '@server/lib/notifications/agents/webpush';
 import checkOverseerrMerge from '@server/lib/overseerrMerge';
 import { getSettings } from '@server/lib/settings';
 import logger from '@server/logger';
+import { checkUser } from '@server/middleware/auth';
 import clearCookies from '@server/middleware/clearcookies';
 import routes from '@server/routes';
 import avatarproxy from '@server/routes/avatarproxy';
@@ -40,12 +45,13 @@ import '@server/utils/userAgent';
 import { getClientIp } from '@supercharge/request-ip';
 import { TypeormStore } from 'connect-typeorm/out';
 import cookieParser from 'cookie-parser';
-import type { NextFunction, Request, Response } from 'express';
+import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import express from 'express';
 import * as OpenApiValidator from 'express-openapi-validator';
 import type { Store } from 'express-session';
 import session from 'express-session';
 import fs from 'fs/promises';
+import http from 'http';
 import yaml from 'js-yaml';
 import path from 'path';
 import swaggerUi from 'swagger-ui-express';
@@ -66,6 +72,14 @@ if (!appDataPermissions()) {
   logger.error(
     'Something went wrong while checking config folder! Please ensure the config folder is set up properly.\nhttps://docs.seerr.dev/getting-started'
   );
+}
+
+interface ViteModule {
+  createServer: (config: Record<string, unknown>) => Promise<{
+    middlewares: RequestHandler;
+    config: { root: string };
+    transformIndexHtml: (url: string, html: string) => Promise<string>;
+  }>;
 }
 
 async function startServer(): Promise<void> {
@@ -226,25 +240,23 @@ async function startServer(): Promise<void> {
   }
 
   const sessionRespository = getRepository(Session);
-  appRouter.use(
-    '/api',
-    session({
-      secret: settings.sessionSecret,
-      resave: false,
-      saveUninitialized: false,
-      cookie: {
-        maxAge: 1000 * 60 * 60 * 24 * 30,
-        httpOnly: true,
-        sameSite: settings.network.csrfProtection ? 'strict' : 'lax',
-        secure: 'auto',
-        path: cookiePath,
-      },
-      store: new TypeormStore({
-        cleanupLimit: 2,
-        ttl: 60 * 60 * 24 * 30,
-      }).connect(sessionRespository) as Store,
-    })
-  );
+  const sessionMiddleware = session({
+    secret: settings.sessionSecret,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      maxAge: 1000 * 60 * 60 * 24 * 30,
+      httpOnly: true,
+      sameSite: settings.network.csrfProtection ? 'strict' : 'lax',
+      secure: 'auto',
+      path: cookiePath,
+    },
+    store: new TypeormStore({
+      cleanupLimit: 2,
+      ttl: 60 * 60 * 24 * 30,
+    }).connect(sessionRespository) as Store,
+  });
+  appRouter.use('/api', sessionMiddleware);
   const apiSpecContent = await fs.readFile(API_SPEC_PATH, 'utf-8');
   const apiDocs = yaml.load(apiSpecContent) as Record<string, unknown>;
   const swaggerDocs = baseUrl
@@ -280,45 +292,79 @@ async function startServer(): Promise<void> {
   appRouter.use('/imageproxy', clearCookies, imageproxy);
   appRouter.use('/avatarproxy', clearCookies, avatarproxy);
 
-  appRouter.use(
-    '/assets',
-    express.static(path.join(CLIENT_DIST_PATH, 'assets'), {
-      maxAge: '1y',
-      immutable: true,
-    })
-  );
-  appRouter.use(
-    express.static(CLIENT_DIST_PATH, {
-      index: false,
-    })
-  );
+  const httpServer = http.createServer(server);
+  let getTemplate: (req: Request) => Promise<string | undefined>;
+  let resolvePreloads: ReturnType<typeof createPreloadResolver> | undefined;
 
-  let indexHtml: string | null = null;
-  try {
-    const rawIndexHtml = await fs.readFile(
-      path.join(CLIENT_DIST_PATH, 'index.html'),
-      'utf-8'
+  if (dev) {
+    // Vite compiles the client on request and the document is built from
+    // the source index.html, so development goes through the same handler
+    // as production. Vite is a development dependency, so it is only
+    // loaded here.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { createServer } = require('vite') as ViteModule;
+    const vite = await createServer({
+      base: `${baseUrl}/`,
+      appType: 'custom',
+      server: { middlewareMode: true, hmr: { server: httpServer } },
+    });
+    server.use(vite.middlewares);
+
+    getTemplate = async (req) =>
+      renderIndexHtml(
+        await vite.transformIndexHtml(
+          req.originalUrl,
+          await fs.readFile(path.join(vite.config.root, 'index.html'), 'utf-8')
+        ),
+        baseUrl
+      );
+  } else {
+    appRouter.use(
+      '/assets',
+      express.static(path.join(CLIENT_DIST_PATH, 'assets'), {
+        maxAge: '1y',
+        immutable: true,
+      })
     );
-    indexHtml = renderIndexHtml(rawIndexHtml, baseUrl);
-  } catch {
-    if (!dev) {
+    appRouter.use(
+      express.static(CLIENT_DIST_PATH, {
+        index: false,
+      })
+    );
+
+    let indexHtml: string | undefined;
+    try {
+      indexHtml = renderIndexHtml(
+        await fs.readFile(path.join(CLIENT_DIST_PATH, 'index.html'), 'utf-8'),
+        baseUrl
+      );
+    } catch {
       logger.warn('Client index.html not found in dist/client', {
         label: 'Server',
       });
     }
+    try {
+      resolvePreloads = createPreloadResolver(
+        JSON.parse(
+          await fs.readFile(
+            path.join(CLIENT_DIST_PATH, '.vite/manifest.json'),
+            'utf-8'
+          )
+        )
+      );
+    } catch {
+      // Pages still work without the manifest, they only lose preloading
+    }
+
+    getTemplate = async () => indexHtml;
   }
 
-  appRouter.get('*path', (req, res, next) => {
-    if (req.path.startsWith('/api/')) {
-      return next();
-    }
-    if (!indexHtml) {
-      return res.status(503).send('Client build not available');
-    }
-    res.setHeader('Cache-Control', 'no-cache');
-    res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.send(indexHtml);
-  });
+  appRouter.get(
+    '*path',
+    sessionMiddleware,
+    checkUser,
+    createDocumentHandler({ baseUrl, getTemplate, resolvePreloads })
+  );
 
   if (baseUrl) {
     server.get(baseUrl, (req, res, next) => {
@@ -355,19 +401,15 @@ async function startServer(): Promise<void> {
 
   const port = Number(process.env.PORT) || 5055;
   const host = process.env.HOST;
-  let httpServer;
+  const onListening = () => {
+    logger.info(`Server ready on ${host ? `${host} ` : ''}port ${port}`, {
+      label: 'Server',
+    });
+  };
   if (host) {
-    httpServer = server.listen(port, host, () => {
-      logger.info(`Server ready on ${host} port ${port}`, {
-        label: 'Server',
-      });
-    });
+    httpServer.listen(port, host, onListening);
   } else {
-    httpServer = server.listen(port, () => {
-      logger.info(`Server ready on port ${port}`, {
-        label: 'Server',
-      });
-    });
+    httpServer.listen(port, onListening);
   }
   httpServer.on('error', (err) => {
     logger.error('Failed to start server', {

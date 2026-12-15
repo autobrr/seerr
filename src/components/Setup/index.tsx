@@ -12,12 +12,12 @@ import SettingsJellyfin from '@app/components/Settings/SettingsJellyfin';
 import SettingsPlex from '@app/components/Settings/SettingsPlex';
 import SettingsServices from '@app/components/Settings/SettingsServices';
 import SetupSteps from '@app/components/Setup/SetupSteps';
-import { useRouter } from '@app/hooks/useAppRouter';
 import useLocale from '@app/hooks/useLocale';
 import useSettings from '@app/hooks/useSettings';
 import defineMessages from '@app/utils/defineMessages';
 import { MediaServerType } from '@server/constants/server';
 import type { Library } from '@server/lib/settings';
+import { useNavigate } from '@tanstack/react-router';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -49,7 +49,7 @@ const Setup = () => {
   const [mediaServerType, setMediaServerType] = useState(
     MediaServerType.NOT_CONFIGURED
   );
-  const router = useRouter();
+  const navigate = useNavigate();
   const { locale } = useLocale();
   const settings = useSettings();
 
@@ -64,7 +64,7 @@ const Setup = () => {
       await axios.post('/api/v1/settings/main', { locale });
       mutate('/api/v1/settings/public');
 
-      router.push('/');
+      navigate({ to: '/' });
     }
   };
 
@@ -92,7 +92,7 @@ const Setup = () => {
 
   useEffect(() => {
     if (settings.currentSettings.initialized) {
-      router.push('/');
+      navigate({ to: '/' });
     }
 
     if (
@@ -107,7 +107,7 @@ const Setup = () => {
   }, [
     settings.currentSettings.mediaServerType,
     settings.currentSettings.initialized,
-    router,
+    navigate,
     intl,
     currentStep,
     mediaServerType,

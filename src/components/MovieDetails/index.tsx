@@ -23,7 +23,6 @@ import PersonCard from '@app/components/PersonCard';
 import RequestButton from '@app/components/RequestButton';
 import Slider from '@app/components/Slider';
 import StatusBadge from '@app/components/StatusBadge';
-import { useRouter } from '@app/hooks/useAppRouter';
 import useDeepLinks from '@app/hooks/useDeepLinks';
 import useLocale from '@app/hooks/useLocale';
 import useSettings from '@app/hooks/useSettings';
@@ -55,6 +54,7 @@ import { IssueStatus } from '@server/constants/issue';
 import { MediaStatus, MediaType } from '@server/constants/media';
 import { MediaServerType, ServerType } from '@server/constants/server';
 import type { MovieDetails as MovieDetailsType } from '@server/models/Movie';
+import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import axios from 'axios';
 import { countries } from 'country-flag-icons';
 import 'country-flag-icons/3x2/flags.css';
@@ -122,7 +122,9 @@ interface MovieDetailsProps {
 const MovieDetails = ({ movie }: MovieDetailsProps) => {
   const settings = useSettings();
   const { user, hasPermission } = useUser();
-  const router = useRouter();
+  const navigate = useNavigate();
+  const { movieId } = useParams({ strict: false });
+  const { manage } = useSearch({ strict: false });
   const intl = useIntl();
   const { locale } = useLocale();
   const [showManager, setShowManager] = useState(false);
@@ -143,14 +145,14 @@ const MovieDetails = ({ movie }: MovieDetailsProps) => {
     data,
     error,
     mutate: revalidate,
-  } = useSWR<MovieDetailsType>(`/api/v1/movie/${router.query.movieId}`, {
+  } = useSWR<MovieDetailsType>(`/api/v1/movie/${movieId}`, {
     fallbackData: movie,
     refreshInterval: (latest) =>
       mediaRefreshInterval(latest?.mediaInfo, sawDownload, 15000),
   });
 
   const { data: ratingData } = useSWR<RatingResponse>(
-    `/api/v1/movie/${router.query.movieId}/ratingscombined`
+    `/api/v1/movie/${movieId}/ratingscombined`
   );
 
   const sortedCrew = useMemo(
@@ -159,18 +161,11 @@ const MovieDetails = ({ movie }: MovieDetailsProps) => {
   );
 
   useEffect(() => {
-    if (router.query.manage === '1') {
+    if (manage === '1') {
       setShowManager(true);
-      router.replace(
-        {
-          pathname: router.pathname,
-          query: { movieId: router.query.movieId },
-        },
-        undefined,
-        { shallow: true }
-      );
+      navigate({ to: '.', search: {}, replace: true });
     }
-  }, [router, router.query.manage]);
+  }, [navigate, manage]);
 
   const closeBlocklistModal = useCallback(
     () => setShowBlocklistModal(false),
@@ -492,14 +487,7 @@ const MovieDetails = ({ movie }: MovieDetailsProps) => {
         mediaType="movie"
         onClose={() => {
           setShowManager(false);
-          router.replace(
-            {
-              pathname: router.pathname,
-              query: { movieId: router.query.movieId },
-            },
-            undefined,
-            { shallow: true }
-          );
+          navigate({ to: '.', search: {}, replace: true });
         }}
         revalidate={() => revalidate()}
         show={showManager}
@@ -1132,11 +1120,7 @@ const MovieDetails = ({ movie }: MovieDetailsProps) => {
       {data.credits.cast.length > 0 && (
         <>
           <div className="slider-header">
-            <Link
-              href="/movie/[movieId]/cast"
-              as={`/movie/${data.id}/cast`}
-              className="slider-title"
-            >
+            <Link href={`/movie/${data.id}/cast`} className="slider-title">
               <span>{intl.formatMessage(messages.cast)}</span>
               <ArrowRightCircleIcon />
             </Link>
@@ -1160,14 +1144,14 @@ const MovieDetails = ({ movie }: MovieDetailsProps) => {
       <MediaSlider
         sliderKey="recommendations"
         title={intl.formatMessage(messages.recommendations)}
-        url={`/api/v1/movie/${router.query.movieId}/recommendations`}
+        url={`/api/v1/movie/${movieId}/recommendations`}
         linkUrl={`/movie/${data.id}/recommendations`}
         hideWhenEmpty
       />
       <MediaSlider
         sliderKey="similar"
         title={intl.formatMessage(messages.similar)}
-        url={`/api/v1/movie/${router.query.movieId}/similar`}
+        url={`/api/v1/movie/${movieId}/similar`}
         linkUrl={`/movie/${data.id}/similar`}
         hideWhenEmpty
       />

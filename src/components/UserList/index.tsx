@@ -11,7 +11,6 @@ import SensitiveInput from '@app/components/Common/SensitiveInput';
 import Table from '@app/components/Common/Table';
 import BulkEditModal from '@app/components/UserList/BulkEditModal';
 import PlexImportModal from '@app/components/UserList/PlexImportModal';
-import { useRouter } from '@app/hooks/useAppRouter';
 import useDebouncedState from '@app/hooks/useDebouncedState';
 import useSettings from '@app/hooks/useSettings';
 import useToasts from '@app/hooks/useToasts';
@@ -36,6 +35,7 @@ import {
 import { MediaServerType, ServerType } from '@server/constants/server';
 import type { UserResultsResponse } from '@server/interfaces/api/userInterfaces';
 import { hasPermission } from '@server/lib/permissions';
+import { useNavigate, useSearch } from '@tanstack/react-router';
 import axios from 'axios';
 import { Field, Form, Formik } from 'formik';
 import { useEffect, useRef, useState } from 'react';
@@ -109,7 +109,8 @@ type SortDirection = 'asc' | 'desc';
 
 const UserList = () => {
   const intl = useIntl();
-  const router = useRouter();
+  const navigate = useNavigate();
+  const search = useSearch({ strict: false });
   const settings = useSettings();
   const { addToast } = useToasts();
   const { user: currentUser, hasPermission: currentHasPermission } = useUser();
@@ -120,7 +121,7 @@ const UserList = () => {
     300
   );
 
-  const page = router.query.page ? Number(router.query.page) : 1;
+  const page = search.page ? Number(search.page) : 1;
   const pageIndex = page - 1;
   const updateQueryParams = useUpdateQueryParams({ page: page.toString() });
   const previousSearchQueryRef = useRef<string | undefined>(undefined);
@@ -935,10 +936,7 @@ const UserList = () => {
                     buttonType="warning"
                     disabled={user.id === 1 && currentUser?.id !== 1}
                     onClick={() =>
-                      router.push(
-                        '/users/[userId]/settings',
-                        `/users/${user.id}/settings`
-                      )
+                      navigate({ to: `/users/${user.id}/settings` })
                     }
                   >
                     {intl.formatMessage(globalMessages.edit)}
@@ -989,9 +987,9 @@ const UserList = () => {
                           name="pageSize"
                           onChange={(e) => {
                             setCurrentPageSize(Number(e.target.value));
-                            router
-                              .push(router.pathname)
-                              .then(() => window.scrollTo(0, 0));
+                            navigate({ to: '.', search: {} }).then(() =>
+                              window.scrollTo(0, 0)
+                            );
                           }}
                           value={currentPageSize}
                           className="short inline"

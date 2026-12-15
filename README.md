@@ -15,7 +15,7 @@
 ## What's Different in This Fork
 
 - **Runtime Base URL Support**: Host Seerr under any subpath (e.g. `BASE_URL=/seerr` or `--base-url /seerr`) at runtime with no rebuild required. Covers API routes, Swagger UI, image/avatar proxies, session/CSRF cookie scoping, PWA manifest, and the service worker.
-- **No Next.js — Vite + TanStack Router SPA & Express 5**: Replaced Next.js SSR with a Vite + React + TanStack Router SPA served directly by the Express 5 API backend, featuring lazy-loaded route code-splitting, faster builds, and simpler deployment.
+- **No Next.js — Vite + TanStack Router SPA & Express 5**: Replaced Next.js SSR with a Vite + React + TanStack Router SPA served directly by the Express 5 API backend, featuring lazy-loaded route code-splitting, faster builds, and simpler deployment. The server still redirects to setup and login before any HTML is sent, and embeds the settings, the signed in user and the movie, series or collection details in the document, so a page renders without waiting on a second round of requests.
 - **Single-Binary Releases & Slim Docker Image**: Distributed as standalone executables (Linux x64/arm64, macOS arm64, Windows x64) via Node.js SEA with no external `node_modules` required, Go-style CLI flags (`--port`, `--host`, `--base-url`, `--config`, `--version`, `--help`), and a minimal container image published to `ghcr.io/autobrr/seerr`.
 
 ### Quick Start (Single Binary)

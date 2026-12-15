@@ -3,7 +3,6 @@ import Button from '@app/components/Common/Button';
 import LoadingSpinner from '@app/components/Common/LoadingSpinner';
 import PageTitle from '@app/components/Common/PageTitle';
 import SensitiveInput from '@app/components/Common/SensitiveInput';
-import { useRouter } from '@app/hooks/useAppRouter';
 import useSettings from '@app/hooks/useSettings';
 import useToasts from '@app/hooks/useToasts';
 import { Permission, useUser } from '@app/hooks/useUser';
@@ -11,6 +10,7 @@ import globalMessages from '@app/i18n/globalMessages';
 import ErrorPage from '@app/pages/_error';
 import defineMessages from '@app/utils/defineMessages';
 import { ArrowDownOnSquareIcon } from '@heroicons/react/24/outline';
+import { useParams } from '@tanstack/react-router';
 import axios from 'axios';
 import { Form, Formik } from 'formik';
 import { useIntl } from 'react-intl';
@@ -49,9 +49,9 @@ const UserPasswordChange = () => {
   const intl = useIntl();
   const settings = useSettings();
   const { addToast } = useToasts();
-  const router = useRouter();
+  const { userId } = useParams({ strict: false });
   const { user: currentUser } = useUser();
-  const { user, hasPermission } = useUser({ id: Number(router.query.userId) });
+  const { user, hasPermission } = useUser({ id: Number(userId) });
   const {
     data,
     error,

@@ -8,6 +8,7 @@ import type {
 import { getRepository } from '@server/datasource';
 import DiscoverSlider from '@server/entity/DiscoverSlider';
 import type { StatusResponse } from '@server/interfaces/api/settingsInterfaces';
+import { getPublicSettings } from '@server/lib/pageData';
 import { Permission } from '@server/lib/permissions';
 import { getSettings } from '@server/lib/settings';
 import logger from '@server/logger';
@@ -111,15 +112,7 @@ router.get('/status/appdata', (_req, res) => {
 
 router.use('/user', isAuthenticated(), user);
 router.get('/settings/public', async (req, res) => {
-  const settings = getSettings();
-
-  if (!(req.user?.settings?.notificationTypes.webpush ?? true)) {
-    return res
-      .status(200)
-      .json({ ...settings.fullPublicSettings, enablePushRegistration: false });
-  } else {
-    return res.status(200).json(settings.fullPublicSettings);
-  }
+  return res.status(200).json(getPublicSettings(req.user));
 });
 router.get('/settings/discover', isAuthenticated(), async (_req, res) => {
   const sliderRepository = getRepository(DiscoverSlider);

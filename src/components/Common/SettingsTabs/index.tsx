@@ -1,8 +1,8 @@
 import Link from '@app/components/Common/Link';
-import { useRouter } from '@app/hooks/useAppRouter';
 import { useUser } from '@app/hooks/useUser';
 import type { Permission } from '@server/lib/permissions';
 import { hasPermission } from '@server/lib/permissions';
+import { useLocation, useNavigate } from '@tanstack/react-router';
 
 export interface SettingsRoute {
   text: string;
@@ -74,7 +74,8 @@ const SettingsTabs = ({
   tabType?: 'default' | 'button';
   settingsRoutes: SettingsRoute[];
 }) => {
-  const router = useRouter();
+  const navigate = useNavigate();
+  const pathname = useLocation({ select: (location) => location.pathname });
   const { user: currentUser } = useUser();
 
   return (
@@ -86,14 +87,13 @@ const SettingsTabs = ({
         <select
           id="tabs"
           onChange={(e) => {
-            router.push(e.target.value);
+            navigate({ to: e.target.value });
           }}
           onBlur={(e) => {
-            router.push(e.target.value);
+            navigate({ to: e.target.value });
           }}
           defaultValue={
-            settingsRoutes.find((route) => !!router.pathname.match(route.regex))
-              ?.route
+            settingsRoutes.find((route) => !!pathname.match(route.regex))?.route
           }
           aria-label="Selected Tab"
         >
@@ -112,7 +112,7 @@ const SettingsTabs = ({
             .map((route, index) => (
               <SettingsLink
                 tabType={tabType}
-                currentPath={router.pathname}
+                currentPath={pathname}
                 route={route.route}
                 regex={route.regex}
                 hidden={route.hidden ?? false}
@@ -130,7 +130,7 @@ const SettingsTabs = ({
             {settingsRoutes.map((route, index) => (
               <SettingsLink
                 tabType={tabType}
-                currentPath={router.pathname}
+                currentPath={pathname}
                 route={route.route}
                 regex={route.regex}
                 hidden={route.hidden ?? false}
@@ -159,7 +159,7 @@ const SettingsTabs = ({
               .map((route, index) => (
                 <SettingsLink
                   tabType={tabType}
-                  currentPath={router.pathname}
+                  currentPath={pathname}
                   route={route.route}
                   regex={route.regex}
                   key={`standard-settings-link-${index}`}

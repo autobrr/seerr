@@ -4,10 +4,10 @@ import ImageFader from '@app/components/Common/ImageFader';
 import Link from '@app/components/Common/Link';
 import SensitiveInput from '@app/components/Common/SensitiveInput';
 import LanguagePicker from '@app/components/Layout/LanguagePicker';
-import { useRouter } from '@app/hooks/useAppRouter';
 import globalMessages from '@app/i18n/globalMessages';
 import defineMessages from '@app/utils/defineMessages';
 import { LifebuoyIcon } from '@heroicons/react/24/outline';
+import { useParams } from '@tanstack/react-router';
 import axios from 'axios';
 import { Form, Formik } from 'formik';
 import { useState } from 'react';
@@ -29,10 +29,8 @@ const messages = defineMessages('components.ResetPassword', {
 
 const ResetPassword = () => {
   const intl = useIntl();
-  const router = useRouter();
+  const { guid } = useParams({ strict: false });
   const [hasSubmitted, setSubmitted] = useState(false);
-
-  const guid = router.query.guid;
 
   const ResetSchema = Yup.object().shape({
     password: Yup.string()

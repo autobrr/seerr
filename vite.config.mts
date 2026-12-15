@@ -3,9 +3,6 @@ import path from 'path';
 import { defineConfig } from 'vite';
 import svgr from 'vite-plugin-svgr';
 
-const apiPort = Number(process.env.PORT) || 5055;
-const apiTarget = `http://localhost:${apiPort}`;
-
 export default defineConfig({
   plugins: [
     svgr({
@@ -28,26 +25,7 @@ export default defineConfig({
   build: {
     outDir: 'dist/client',
     emptyOutDir: true,
-  },
-  server: {
-    port: 5173,
-    proxy: {
-      '/api': {
-        target: apiTarget,
-        changeOrigin: true,
-      },
-      '/api-docs': {
-        target: apiTarget,
-        changeOrigin: true,
-      },
-      '/imageproxy': {
-        target: apiTarget,
-        changeOrigin: true,
-      },
-      '/avatarproxy': {
-        target: apiTarget,
-        changeOrigin: true,
-      },
-    },
+    // Lets the server preload the chunks a page needs
+    manifest: true,
   },
 });

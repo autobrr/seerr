@@ -2,12 +2,12 @@ import Header from '@app/components/Common/Header';
 import Link from '@app/components/Common/Link';
 import ListView from '@app/components/Common/ListView';
 import PageTitle from '@app/components/Common/PageTitle';
-import { useRouter } from '@app/hooks/useAppRouter';
 import useDiscover from '@app/hooks/useDiscover';
 import ErrorPage from '@app/pages/_error';
 import defineMessages from '@app/utils/defineMessages';
 import type { MovieDetails } from '@server/models/Movie';
 import type { MovieResult } from '@server/models/Search';
+import { useParams } from '@tanstack/react-router';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';
 
@@ -16,11 +16,9 @@ const messages = defineMessages('components.MovieDetails', {
 });
 
 const MovieSimilar = () => {
-  const router = useRouter();
+  const { movieId } = useParams({ strict: false });
   const intl = useIntl();
-  const { data: movieData } = useSWR<MovieDetails>(
-    `/api/v1/movie/${router.query.movieId}`
-  );
+  const { data: movieData } = useSWR<MovieDetails>(`/api/v1/movie/${movieId}`);
   const {
     isLoadingInitialData,
     isEmpty,
@@ -29,7 +27,7 @@ const MovieSimilar = () => {
     titles,
     fetchMore,
     error,
-  } = useDiscover<MovieResult>(`/api/v1/movie/${router.query.movieId}/similar`);
+  } = useDiscover<MovieResult>(`/api/v1/movie/${movieId}/similar`);
 
   if (error) {
     return <ErrorPage statusCode={500} />;

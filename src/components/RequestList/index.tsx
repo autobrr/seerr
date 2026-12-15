@@ -5,7 +5,6 @@ import LoadingSpinner from '@app/components/Common/LoadingSpinner';
 import PageTitle from '@app/components/Common/PageTitle';
 import Tooltip from '@app/components/Common/Tooltip';
 import RequestItem from '@app/components/RequestList/RequestItem';
-import { useRouter } from '@app/hooks/useAppRouter';
 import { useUpdateQueryParams } from '@app/hooks/useUpdateQueryParams';
 import { Permission, useUser } from '@app/hooks/useUser';
 import globalMessages from '@app/i18n/globalMessages';
@@ -21,6 +20,12 @@ import {
   FunnelIcon,
 } from '@heroicons/react/24/solid';
 import type { RequestResultsResponse } from '@server/interfaces/api/requestInterfaces';
+import {
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearch,
+} from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';
@@ -54,10 +59,13 @@ type SortDirection = 'asc' | 'desc';
 type MediaType = 'all' | 'movie' | 'tv';
 
 const RequestList = () => {
-  const router = useRouter();
+  const navigate = useNavigate();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const { userId } = useParams({ strict: false });
+  const search = useSearch({ strict: false });
   const intl = useIntl();
   const { user } = useUser({
-    id: Number(router.query.userId),
+    id: Number(userId),
   });
   const { user: currentUser, hasPermission } = useUser();
   const [currentFilter, setCurrentFilter] = useState<Filter>(Filter.PENDING);
@@ -67,7 +75,7 @@ const RequestList = () => {
     useState<SortDirection>('desc');
   const [currentPageSize, setCurrentPageSize] = useState<number>(10);
 
-  const page = router.query.page ? Number(router.query.page) : 1;
+  const page = search.page ? Number(search.page) : 1;
   const pageIndex = page - 1;
   const updateQueryParams = useUpdateQueryParams({ page: page.toString() });
 
@@ -79,10 +87,10 @@ const RequestList = () => {
     `/api/v1/request?take=${currentPageSize}&skip=${
       pageIndex * currentPageSize
     }&filter=${currentFilter}&mediaType=${currentMediaType}&sort=${currentSort}&sortDirection=${currentSortDirection}${
-      router.pathname.startsWith('/profile')
+      pathname.startsWith('/profile')
         ? `&requestedBy=${currentUser?.id}`
-        : router.query.userId
-          ? `&requestedBy=${router.query.userId}`
+        : userId
+          ? `&requestedBy=${userId}`
           : ''
     }`
   );
@@ -103,10 +111,10 @@ const RequestList = () => {
     }
 
     // If filter value is provided in query, use that instead
-    if (Object.values(Filter).includes(router.query.filter as Filter)) {
-      setCurrentFilter(router.query.filter as Filter);
+    if (Object.values(Filter).includes(search.filter as Filter)) {
+      setCurrentFilter(search.filter as Filter);
     }
-  }, [router.query.filter]);
+  }, [search.filter]);
 
   // Set filter values to local storage any time they are changed
   useEffect(() => {
@@ -144,17 +152,17 @@ const RequestList = () => {
       <PageTitle
         title={[
           intl.formatMessage(messages.requests),
-          router.query.userId ? user?.displayName : '',
+          userId ? user?.displayName : '',
         ]}
       />
       <div className="mb-4 flex flex-col justify-between lg:flex-row lg:items-end">
         <Header
           subtext={
-            router.pathname.startsWith('/profile') ? (
+            pathname.startsWith('/profile') ? (
               <Link href={`/profile`} className="hover:underline">
                 {currentUser?.displayName}
               </Link>
-            ) : router.query.userId ? (
+            ) : userId ? (
               <Link href={`/users/${user?.id}`} className="hover:underline">
                 {user?.displayName}
               </Link>
@@ -175,12 +183,7 @@ const RequestList = () => {
               name="mediaType"
               onChange={(e) => {
                 setCurrentMediaType(e.target.value as MediaType);
-                router.push({
-                  pathname: router.pathname,
-                  query: router.query.userId
-                    ? { userId: router.query.userId }
-                    : {},
-                });
+                navigate({ to: '.', search: {} });
               }}
               value={currentMediaType}
               className="rounded-r-only"
@@ -205,12 +208,7 @@ const RequestList = () => {
               name="filter"
               onChange={(e) => {
                 setCurrentFilter(e.target.value as Filter);
-                router.push({
-                  pathname: router.pathname,
-                  query: router.query.userId
-                    ? { userId: router.query.userId }
-                    : {},
-                });
+                navigate({ to: '.', search: {} });
               }}
               value={currentFilter}
               className="rounded-r-only"
@@ -253,12 +251,7 @@ const RequestList = () => {
               name="sort"
               onChange={(e) => {
                 setCurrentSort(e.target.value as Sort);
-                router.push({
-                  pathname: router.pathname,
-                  query: router.query.userId
-                    ? { userId: router.query.userId }
-                    : {},
-                });
+                navigate({ to: '.', search: {} });
               }}
               value={currentSort}
               className="rounded-none border-r-0"
@@ -372,14 +365,9 @@ const RequestList = () => {
                     name="pageSize"
                     onChange={(e) => {
                       setCurrentPageSize(Number(e.target.value));
-                      router
-                        .push({
-                          pathname: router.pathname,
-                          query: router.query.userId
-                            ? { userId: router.query.userId }
-                            : {},
-                        })
-                        .then(() => window.scrollTo(0, 0));
+                      navigate({ to: '.', search: {} }).then(() =>
+                        window.scrollTo(0, 0)
+                      );
                     }}
                     value={currentPageSize}
                     className="short inline"

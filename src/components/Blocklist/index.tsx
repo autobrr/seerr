@@ -7,7 +7,6 @@ import Header from '@app/components/Common/Header';
 import Link from '@app/components/Common/Link';
 import LoadingSpinner from '@app/components/Common/LoadingSpinner';
 import PageTitle from '@app/components/Common/PageTitle';
-import { useRouter } from '@app/hooks/useAppRouter';
 import useDebouncedState from '@app/hooks/useDebouncedState';
 import useToasts from '@app/hooks/useToasts';
 import { useUpdateQueryParams } from '@app/hooks/useUpdateQueryParams';
@@ -28,6 +27,7 @@ import type {
 } from '@server/interfaces/api/blocklistInterfaces';
 import type { MovieDetails } from '@server/models/Movie';
 import type { TvDetails } from '@server/models/Tv';
+import { useNavigate, useSearch } from '@tanstack/react-router';
 import axios from 'axios';
 import type { ChangeEvent } from 'react';
 import { useState } from 'react';
@@ -64,10 +64,11 @@ const Blocklist = () => {
   const [searchFilter, debouncedSearchFilter, setSearchFilter] =
     useDebouncedState('');
   const [currentFilter, setCurrentFilter] = useState<Filter>(Filter.MANUAL);
-  const router = useRouter();
+  const navigate = useNavigate();
+  const search = useSearch({ strict: false });
   const intl = useIntl();
 
-  const page = router.query.page ? Number(router.query.page) : 1;
+  const page = search.page ? Number(search.page) : 1;
   const pageIndex = page - 1;
   const updateQueryParams = useUpdateQueryParams({ page: page.toString() });
 
@@ -97,7 +98,7 @@ const Blocklist = () => {
     // Remove the "page" query param from the URL
     // so that the "skip" query param on line 62 is empty
     // and the search returns results without skipping items
-    if (router.query.page) router.replace(router.pathname);
+    if (search.page) navigate({ to: '.', search: {}, replace: true });
 
     setSearchFilter(e.target.value as string);
   };
@@ -121,12 +122,7 @@ const Blocklist = () => {
               name="filter"
               onChange={(e) => {
                 setCurrentFilter(e.target.value as Filter);
-                router.push({
-                  pathname: router.pathname,
-                  query: router.query.userId
-                    ? { userId: router.query.userId }
-                    : {},
-                });
+                navigate({ to: '.', search: {} });
               }}
               value={currentFilter}
               className="rounded-r-only"
@@ -219,14 +215,9 @@ const Blocklist = () => {
                     name="pageSize"
                     onChange={(e) => {
                       setCurrentPageSize(Number(e.target.value));
-                      router
-                        .push({
-                          pathname: router.pathname,
-                          query: router.query.userId
-                            ? { userId: router.query.userId }
-                            : {},
-                        })
-                        .then(() => window.scrollTo(0, 0));
+                      navigate({ to: '.', search: {} }).then(() =>
+                        window.scrollTo(0, 0)
+                      );
                     }}
                     value={currentPageSize}
                     className="short inline"

@@ -9,7 +9,6 @@ import LanguagePicker from '@app/components/Layout/LanguagePicker';
 import JellyfinLogin from '@app/components/Login/JellyfinLogin';
 import LocalLogin from '@app/components/Login/LocalLogin';
 import PlexLoginButton from '@app/components/Login/PlexLoginButton';
-import { useRouter } from '@app/hooks/useAppRouter';
 import useSettings from '@app/hooks/useSettings';
 import { useUser } from '@app/hooks/useUser';
 import { withBaseUrl } from '@app/utils/baseUrl';
@@ -17,6 +16,7 @@ import defineMessages from '@app/utils/defineMessages';
 import { Transition } from '@headlessui/react';
 import { XCircleIcon } from '@heroicons/react/24/solid';
 import { MediaServerType, ServerType } from '@server/constants/server';
+import { useNavigate } from '@tanstack/react-router';
 import axios from 'axios';
 import { useEffect, useRef, useState, type JSX } from 'react';
 import { useIntl } from 'react-intl';
@@ -34,7 +34,7 @@ const messages = defineMessages('components.Login', {
 
 const Login = () => {
   const intl = useIntl();
-  const router = useRouter();
+  const navigate = useNavigate();
   const settings = useSettings();
   const { user, revalidate } = useUser();
 
@@ -72,9 +72,9 @@ const Login = () => {
   // valid user, we redirect the user to the home page as the login was successful.
   useEffect(() => {
     if (user) {
-      router.push('/');
+      navigate({ to: '/' });
     }
-  }, [user, router]);
+  }, [user, navigate]);
 
   const { data: backdrops } = useSWR<string[]>('/api/v1/backdrops', {
     refreshInterval: 0,

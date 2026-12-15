@@ -130,6 +130,7 @@ const optionalExternals = [
   '@google-cloud/spanner',
   '@sap/hana-client',
   'aws-sdk',
+  'vite',
   'better-sqlite3',
   'cockroachdb',
   'fsevents',

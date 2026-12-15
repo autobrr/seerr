@@ -1,7 +1,6 @@
 import Header from '@app/components/Common/Header';
 import ListView from '@app/components/Common/ListView';
 import PageTitle from '@app/components/Common/PageTitle';
-import { useRouter } from '@app/hooks/useAppRouter';
 import useDiscover from '@app/hooks/useDiscover';
 import { useUpdateQueryParams } from '@app/hooks/useUpdateQueryParams';
 import globalMessages from '@app/i18n/globalMessages';
@@ -13,6 +12,7 @@ import type {
   PersonResult,
   TvResult,
 } from '@server/models/Search';
+import { useSearch } from '@tanstack/react-router';
 import { useIntl } from 'react-intl';
 
 const messages = defineMessages('components.Discover', {
@@ -41,10 +41,10 @@ const parseTimeWindow = (value: string | string[] | undefined): TimeWindow => {
 
 const Trending = () => {
   const intl = useIntl();
-  const router = useRouter();
+  const search = useSearch({ strict: false });
   const updateQueryParams = useUpdateQueryParams({});
-  const currentMediaType = parseMediaType(router.query.mediaType);
-  const currentTimeWindow = parseTimeWindow(router.query.timeWindow);
+  const currentMediaType = parseMediaType(search.mediaType);
+  const currentTimeWindow = parseTimeWindow(search.timeWindow);
   const {
     isLoadingInitialData,
     isEmpty,

@@ -6,6 +6,7 @@ import { UserType } from '@server/constants/user';
 import { getRepository } from '@server/datasource';
 import { User } from '@server/entity/User';
 import { startJobs } from '@server/job/schedule';
+import { getCurrentUser } from '@server/lib/pageData';
 import { Permission } from '@server/lib/permissions';
 import { getSettings } from '@server/lib/settings';
 import logger from '@server/logger';
@@ -17,7 +18,6 @@ import { getHostname } from '@server/utils/getHostname';
 import axios from 'axios';
 import { Router } from 'express';
 import net from 'net';
-import validator from 'validator';
 import { z } from 'zod';
 
 const authRoutes = Router();
@@ -31,39 +31,14 @@ export const quickConnectSecret = z.object({
 });
 
 authRoutes.get('/me', isAuthenticated(), async (req, res) => {
-  const userRepository = getRepository(User);
   if (!req.user) {
     return res.status(500).json({
       status: 500,
       error: 'Please sign in.',
     });
   }
-  const user = await userRepository.findOneOrFail({
-    where: { id: req.user.id },
-  });
 
-  // check if email is required in settings and if user has an valid email
-  const settings = await getSettings();
-  if (
-    settings.notifications.agents.email.options.userEmailRequired &&
-    !validator.isEmail(user.email, { require_tld: false })
-  ) {
-    user.warnings.push('userEmailRequired');
-    logger.warn(`User ${user.username} has no valid email address`);
-  }
-
-  return res.status(200).json({
-    ...user.toJSON(),
-    settings: user.settings && {
-      locale: user.settings.locale,
-      discoverRegion: user.settings.discoverRegion,
-      streamingRegion: user.settings.streamingRegion,
-      originalLanguage: user.settings.originalLanguage,
-      notificationTypes: user.settings.notificationTypes,
-      watchlistSyncMovies: user.settings.watchlistSyncMovies,
-      watchlistSyncTv: user.settings.watchlistSyncTv,
-    },
-  });
+  return res.status(200).json(await getCurrentUser(req.user.id));
 });
 
 authRoutes.post('/plex', async (req, res, next) => {

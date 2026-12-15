@@ -3,10 +3,10 @@ import Link from '@app/components/Common/Link';
 import LoadingSpinner from '@app/components/Common/LoadingSpinner';
 import PageTitle from '@app/components/Common/PageTitle';
 import PersonCard from '@app/components/PersonCard';
-import { useRouter } from '@app/hooks/useAppRouter';
 import ErrorPage from '@app/pages/_error';
 import defineMessages from '@app/utils/defineMessages';
 import type { MovieDetails } from '@server/models/Movie';
+import { useParams } from '@tanstack/react-router';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';
 
@@ -15,11 +15,9 @@ const messages = defineMessages('components.MovieDetails.MovieCast', {
 });
 
 const MovieCast = () => {
-  const router = useRouter();
+  const { movieId } = useParams({ strict: false });
   const intl = useIntl();
-  const { data, error } = useSWR<MovieDetails>(
-    `/api/v1/movie/${router.query.movieId}`
-  );
+  const { data, error } = useSWR<MovieDetails>(`/api/v1/movie/${movieId}`);
 
   if (!data && !error) {
     return <LoadingSpinner />;

@@ -5,13 +5,13 @@ import LoadingSpinner from '@app/components/Common/LoadingSpinner';
 import PageTitle from '@app/components/Common/PageTitle';
 import ExternalLinkBlock from '@app/components/ExternalLinkBlock';
 import TitleCard from '@app/components/TitleCard';
-import { useRouter } from '@app/hooks/useAppRouter';
 import globalMessages from '@app/i18n/globalMessages';
 import ErrorPage from '@app/pages/_error';
 import defineMessages from '@app/utils/defineMessages';
 import { CircleStackIcon } from '@heroicons/react/24/solid';
 import type { PersonCombinedCreditsResponse } from '@server/interfaces/api/personInterfaces';
 import type { PersonDetails as PersonDetailsType } from '@server/models/Person';
+import { useParams } from '@tanstack/react-router';
 import { groupBy } from 'lodash';
 import { useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -31,16 +31,16 @@ type MediaType = 'all' | 'movie' | 'tv';
 
 const PersonDetails = () => {
   const intl = useIntl();
-  const router = useRouter();
+  const { personId } = useParams({ strict: false });
   const [currentMediaType, setCurrentMediaType] = useState<string>('all');
   const { data, error } = useSWR<PersonDetailsType>(
-    `/api/v1/person/${router.query.personId}`
+    `/api/v1/person/${personId}`
   );
   const [showBio, setShowBio] = useState(false);
 
   const { data: combinedCredits, error: errorCombinedCredits } =
     useSWR<PersonCombinedCreditsResponse>(
-      `/api/v1/person/${router.query.personId}/combined_credits`
+      `/api/v1/person/${personId}/combined_credits`
     );
 
   const sortedCast = useMemo(() => {

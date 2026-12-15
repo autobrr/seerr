@@ -1,31 +1,17 @@
-import TheMovieDb from '@server/api/themoviedb';
-import { MediaType } from '@server/constants/media';
-import Media from '@server/entity/Media';
+import { getCollectionDetails } from '@server/lib/pageData';
 import logger from '@server/logger';
-import { mapCollection } from '@server/models/Collection';
 import { Router } from 'express';
 
 const collectionRoutes = Router();
 
 collectionRoutes.get<{ id: string }>('/:id', async (req, res, next) => {
-  const tmdb = new TheMovieDb();
-
   try {
-    const collection = await tmdb.getCollection({
-      collectionId: Number(req.params.id),
+    const collection = await getCollectionDetails(Number(req.params.id), {
+      user: req.user,
       language: (req.query.language as string) ?? req.locale,
     });
 
-    const media = await Media.getRelatedMedia(
-      req.user,
-      collection.parts.map((part) => ({
-        tmdbId: part.id,
-        mediaType: MediaType.MOVIE,
-      })),
-      { includeActiveRequest: true }
-    );
-
-    return res.status(200).json(mapCollection(collection, media));
+    return res.status(200).json(collection);
   } catch (e) {
     logger.debug('Something went wrong retrieving collection', {
       label: 'API',

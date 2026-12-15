@@ -5,7 +5,6 @@ import NotificationTypeSelector, {
   ALL_NOTIFICATIONS,
 } from '@app/components/NotificationTypeSelector';
 import DeviceItem from '@app/components/UserProfile/UserSettings/UserNotificationSettings/UserNotificationsWebPush/DeviceItem';
-import { useRouter } from '@app/hooks/useAppRouter';
 import useSettings from '@app/hooks/useSettings';
 import useToasts from '@app/hooks/useToasts';
 import { useUser } from '@app/hooks/useUser';
@@ -23,6 +22,7 @@ import {
   CloudArrowUpIcon,
 } from '@heroicons/react/24/solid';
 import type { UserSettingsNotificationsResponse } from '@server/interfaces/api/userSettingsInterfaces';
+import { useParams } from '@tanstack/react-router';
 import axios from 'axios';
 import { Form, Formik } from 'formik';
 import { useEffect, useMemo, useState } from 'react';
@@ -54,8 +54,8 @@ const messages = defineMessages(
 const UserWebPushSettings = () => {
   const intl = useIntl();
   const { addToast } = useToasts();
-  const router = useRouter();
-  const { user } = useUser({ id: Number(router.query.userId) });
+  const { userId } = useParams({ strict: false });
+  const { user } = useUser({ id: Number(userId) });
   const { currentSettings } = useSettings();
   const [webPushEnabled, setWebPushEnabled] = useState(false);
   const [subEndpoint, setSubEndpoint] = useState<string | null>(null);

@@ -1,12 +1,12 @@
 import Header from '@app/components/Common/Header';
 import ListView from '@app/components/Common/ListView';
 import PageTitle from '@app/components/Common/PageTitle';
-import { useRouter } from '@app/hooks/useAppRouter';
 import useDiscover from '@app/hooks/useDiscover';
 import globalMessages from '@app/i18n/globalMessages';
 import ErrorPage from '@app/pages/_error';
 import defineMessages from '@app/utils/defineMessages';
 import type { MovieResult } from '@server/models/Search';
+import { useParams } from '@tanstack/react-router';
 import { useIntl } from 'react-intl';
 
 const messages = defineMessages('components.Discover.DiscoverMovieLanguage', {
@@ -14,7 +14,9 @@ const messages = defineMessages('components.Discover.DiscoverMovieLanguage', {
 });
 
 const DiscoverMovieLanguage = () => {
-  const router = useRouter();
+  const { language } = useParams({
+    from: '/discover/movies/language/$language',
+  });
   const intl = useIntl();
 
   const {
@@ -34,7 +36,7 @@ const DiscoverMovieLanguage = () => {
         name: string;
       };
     }
-  >(`/api/v1/discover/movies/language/${router.query.language}`);
+  >(`/api/v1/discover/movies/language/${language}`);
 
   if (error) {
     return <ErrorPage statusCode={500} />;
@@ -43,7 +45,7 @@ const DiscoverMovieLanguage = () => {
   const title = isLoadingInitialData
     ? intl.formatMessage(globalMessages.loading)
     : intl.formatMessage(messages.languageMovies, {
-        language: intl.formatDisplayName(router.query.language as string, {
+        language: intl.formatDisplayName(language, {
           type: 'language',
           fallback: 'none',
         }),

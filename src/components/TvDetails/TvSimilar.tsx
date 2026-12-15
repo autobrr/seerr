@@ -2,12 +2,12 @@ import Header from '@app/components/Common/Header';
 import Link from '@app/components/Common/Link';
 import ListView from '@app/components/Common/ListView';
 import PageTitle from '@app/components/Common/PageTitle';
-import { useRouter } from '@app/hooks/useAppRouter';
 import useDiscover from '@app/hooks/useDiscover';
 import ErrorPage from '@app/pages/_error';
 import defineMessages from '@app/utils/defineMessages';
 import type { TvResult } from '@server/models/Search';
 import type { TvDetails } from '@server/models/Tv';
+import { useParams } from '@tanstack/react-router';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';
 
@@ -16,9 +16,9 @@ const messages = defineMessages('components.TvDetails', {
 });
 
 const TvSimilar = () => {
-  const router = useRouter();
+  const { tvId } = useParams({ strict: false });
   const intl = useIntl();
-  const { data: tvData } = useSWR<TvDetails>(`/api/v1/tv/${router.query.tvId}`);
+  const { data: tvData } = useSWR<TvDetails>(`/api/v1/tv/${tvId}`);
   const {
     isLoadingInitialData,
     isEmpty,
@@ -27,7 +27,7 @@ const TvSimilar = () => {
     titles,
     fetchMore,
     error,
-  } = useDiscover<TvResult>(`/api/v1/tv/${router.query.tvId}/similar`);
+  } = useDiscover<TvResult>(`/api/v1/tv/${tvId}/similar`);
 
   if (error) {
     return <ErrorPage statusCode={500} />;

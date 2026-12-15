@@ -8,7 +8,6 @@ import PageTitle from '@app/components/Common/PageTitle';
 import IssueComment from '@app/components/IssueDetails/IssueComment';
 import IssueDescription from '@app/components/IssueDetails/IssueDescription';
 import { issueOptions } from '@app/components/IssueModal/constants';
-import { useRouter } from '@app/hooks/useAppRouter';
 import useDeepLinks from '@app/hooks/useDeepLinks';
 import useSettings from '@app/hooks/useSettings';
 import useToasts from '@app/hooks/useToasts';
@@ -30,6 +29,7 @@ import { MediaServerType, ServerType } from '@server/constants/server';
 import type Issue from '@server/entity/Issue';
 import type { MovieDetails } from '@server/models/Movie';
 import type { TvDetails } from '@server/models/Tv';
+import { useNavigate, useParams } from '@tanstack/react-router';
 import axios from 'axios';
 import { Field, Form, Formik } from 'formik';
 import { useState } from 'react';
@@ -79,12 +79,13 @@ const isMovie = (movie: MovieDetails | TvDetails): movie is MovieDetails => {
 
 const IssueDetails = () => {
   const { addToast } = useToasts();
-  const router = useRouter();
+  const navigate = useNavigate();
+  const { issueId } = useParams({ strict: false });
   const intl = useIntl();
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const { user: currentUser, hasPermission } = useUser();
   const { data: issueData, mutate: revalidateIssue } = useSWR<Issue>(
-    `/api/v1/issue/${router.query.issueId}`
+    `/api/v1/issue/${issueId}`
   );
   const { data, error } = useSWR<MovieDetails | TvDetails>(
     issueData?.media.tmdbId
@@ -166,7 +167,7 @@ const IssueDetails = () => {
         appearance: 'success',
         autoDismiss: true,
       });
-      router.push('/issues');
+      navigate({ to: '/issues' });
     } catch {
       addToast(intl.formatMessage(messages.toastissuedeletefailed), {
         appearance: 'error',

@@ -2,7 +2,6 @@ import Badge from '@app/components/Common/Badge';
 import Image from '@app/components/Common/Image';
 import Link from '@app/components/Common/Link';
 import VersionStatus from '@app/components/Layout/VersionStatus';
-import { useRouter } from '@app/hooks/useAppRouter';
 import useClickOutside from '@app/hooks/useClickOutside';
 import { Permission, useUser } from '@app/hooks/useUser';
 import { withBaseUrl } from '@app/utils/baseUrl';
@@ -19,6 +18,7 @@ import {
   UsersIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
+import { useLocation } from '@tanstack/react-router';
 import { Fragment, useEffect, useRef } from 'react';
 import { useIntl } from 'react-intl';
 
@@ -47,7 +47,6 @@ interface SidebarLinkProps {
   svgIcon: React.ReactNode;
   messagesKey: keyof typeof menuMessages;
   activeRegExp: RegExp;
-  as?: string;
   requiredPermission?: Permission | Permission[];
   permissionType?: 'and' | 'or';
   dataTestId?: string;
@@ -128,7 +127,7 @@ const Sidebar = ({
   revalidateRequestsCount,
 }: SidebarProps) => {
   const navRef = useRef<HTMLDivElement>(null);
-  const router = useRouter();
+  const pathname = useLocation({ select: (location) => location.pathname });
   const intl = useIntl();
   const { hasPermission } = useUser();
   useClickOutside(navRef, () => setClosed());
@@ -209,7 +208,6 @@ const Sidebar = ({
                           <Link
                             key={`mobile-${sidebarLink.messagesKey}`}
                             href={sidebarLink.href}
-                            as={sidebarLink.as}
                             onClick={() => setClosed()}
                             onKeyDown={(e) => {
                               if (e.key === 'Enter') {
@@ -219,7 +217,7 @@ const Sidebar = ({
                             role="button"
                             tabIndex={0}
                             className={`flex items-center rounded-md px-2 py-2 text-base font-medium leading-6 text-white transition duration-150 ease-in-out focus:outline-none ${
-                              router.pathname.match(sidebarLink.activeRegExp)
+                              pathname.match(sidebarLink.activeRegExp)
                                 ? 'bg-gradient-to-br from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500'
                                 : 'hover:bg-gray-700 focus:bg-gray-700'
                             } `}
@@ -277,9 +275,8 @@ const Sidebar = ({
                     <Link
                       key={`desktop-${sidebarLink.messagesKey}`}
                       href={sidebarLink.href}
-                      as={sidebarLink.as}
                       className={`group flex items-center rounded-md px-2 py-2 text-lg font-medium leading-6 text-white transition duration-150 ease-in-out focus:outline-none ${
-                        router.pathname.match(sidebarLink.activeRegExp)
+                        pathname.match(sidebarLink.activeRegExp)
                           ? 'bg-gradient-to-br from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500'
                           : 'hover:bg-gray-700 focus:bg-gray-700'
                       } `}
@@ -295,7 +292,7 @@ const Sidebar = ({
                           <div className="ml-auto flex">
                             <Badge
                               className={`rounded-md bg-gradient-to-br ${
-                                router.pathname.match(sidebarLink.activeRegExp)
+                                pathname.match(sidebarLink.activeRegExp)
                                   ? 'border-indigo-600 from-indigo-700 to-purple-700'
                                   : 'border-indigo-500 from-indigo-600 to-purple-600'
                               }`}
@@ -310,7 +307,7 @@ const Sidebar = ({
                           <div className="ml-auto flex">
                             <Badge
                               className={`rounded-md bg-gradient-to-br ${
-                                router.pathname.match(sidebarLink.activeRegExp)
+                                pathname.match(sidebarLink.activeRegExp)
                                   ? 'border-indigo-600 from-indigo-700 to-purple-700'
                                   : 'border-indigo-500 from-indigo-600 to-purple-600'
                               }`}

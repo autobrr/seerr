@@ -1,9 +1,11 @@
 import MovieDetails from '@app/components/MovieDetails';
-import { useRouter } from '@app/hooks/useAppRouter';
+import { useLoaderData, useParams } from '@tanstack/react-router';
 
 const MoviePage = () => {
-  const router = useRouter();
-  return <MovieDetails key={String(router.query.movieId ?? '')} />;
+  const { movieId } = useParams({ from: '/movie/$movieId' });
+  const movie = useLoaderData({ from: '/movie/$movieId' });
+
+  return <MovieDetails key={movieId} movie={movie} />;
 };
 
 export default MoviePage;

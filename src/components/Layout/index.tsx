@@ -4,12 +4,12 @@ import SearchInput from '@app/components/Layout/SearchInput';
 import Sidebar from '@app/components/Layout/Sidebar';
 import UserDropdown from '@app/components/Layout/UserDropdown';
 import UserWarnings from '@app/components/Layout/UserWarnings';
-import { useRouter } from '@app/hooks/useAppRouter';
 import useLocale from '@app/hooks/useLocale';
 import useSettings from '@app/hooks/useSettings';
 import { useUser } from '@app/hooks/useUser';
 import { ArrowLeftIcon, Bars3BottomLeftIcon } from '@heroicons/react/24/solid';
 import type { AvailableLocale } from '@server/types/languages';
+import { useRouter } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 
@@ -112,7 +112,7 @@ const Layout = ({ children }: LayoutProps) => {
               className={`mr-2 text-white ${
                 isScrolled ? 'opacity-90' : 'opacity-70'
               } pwa-only transition duration-300 hover:text-white focus:text-white focus:outline-none`}
-              onClick={() => router.back()}
+              onClick={() => router.history.back()}
             >
               <ArrowLeftIcon className="w-7" />
             </button>
